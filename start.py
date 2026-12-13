@@ -57,16 +57,18 @@ def environment(store: Path, *, fixtures: bool) -> dict[str, str]:
     return env
 
 
-def deactivate_import(ingestion: Path) -> None:
-    """Vuelve a la cohorte sintética sin borrar reglas, historial ni ficheros importados."""
-    (ingestion / "active_view.json").unlink(missing_ok=True)
+def switch_import(ingestion: Path, *, keep: bool) -> None:
+    """Aparta (o recupera) el CSV activo sin borrar reglas, historial ni ficheros importados."""
     rules = ingestion / "rules.json"
     if not rules.is_file():
         return
     state = json.loads(rules.read_text("utf-8"))
-    if state.get("active_import_id") is None:
+    source, target = ("parked_import_id", "active_import_id")
+    if not keep:
+        source, target = target, source
+    if state.get(source) is None or (keep and state.get(target) is not None):
         return
-    state["active_import_id"] = None
+    state[target], state[source] = state[source], None
     draft = rules.with_suffix(".tmp")
     draft.write_text(json.dumps(state, ensure_ascii=False), "utf-8")
     draft.replace(rules)
@@ -95,7 +97,7 @@ def main() -> None:
     parser.add_argument(
         "--keep-imports",
         action="store_true",
-        help="seguir usando como pacientes la última importación CSV confirmada",
+        help="recuperar como pacientes la última importación CSV confirmada",
     )
     parser.add_argument(
         "--skip-build", action="store_true", help="reutilizar web/dist ya compilado"
@@ -114,9 +116,8 @@ def main() -> None:
     store = storage_root()
     for name in ("pathways", "ingestion"):
         (store / name).mkdir(parents=True, exist_ok=True)
-    # Un CSV confirmado sustituye a la cohorte sintética: no se arrastra al siguiente arranque.
-    if not args.keep_imports:
-        deactivate_import(store / "ingestion")
+    # Un CSV confirmado sustituye a la cohorte sintética: solo sigue activo con --keep-imports.
+    switch_import(store / "ingestion", keep=args.keep_imports)
     env = environment(store, fixtures=args.fixtures)
 
     print("OncoPath: preparando dependencias bloqueadas…", flush=True)

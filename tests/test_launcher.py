@@ -39,16 +39,16 @@ def test_dotenv_opt_out(monkeypatch, tmp_path: Path) -> None:
     assert "HACK_PATIENTS_SOURCE" not in __import__("os").environ
 
 
-def test_deactivating_an_import_keeps_rules_and_history(tmp_path: Path) -> None:
+def test_confirmed_import_is_parked_and_can_be_recovered(tmp_path: Path) -> None:
     state = {"schema": 1, "rule_versions": [{"v": 1}], "imports": {}, "active_import_id": "a"}
-    (tmp_path / "rules.json").write_text(json.dumps(state), "utf-8")
-    (tmp_path / "active_view.json").write_text("{}", "utf-8")
-    start.deactivate_import(tmp_path)
-    assert json.loads((tmp_path / "rules.json").read_text("utf-8")) == {
-        **state,
-        "active_import_id": None,
-    }
-    assert not (tmp_path / "active_view.json").exists()
+    rules = tmp_path / "rules.json"
+    rules.write_text(json.dumps(state), "utf-8")
+    start.switch_import(tmp_path, keep=False)
+    start.switch_import(tmp_path, keep=False)
+    parked = {**state, "active_import_id": None, "parked_import_id": "a"}
+    assert json.loads(rules.read_text("utf-8")) == parked
+    start.switch_import(tmp_path, keep=True)
+    assert json.loads(rules.read_text("utf-8")) == {**state, "parked_import_id": None}
 
 
 def test_every_demo_assignment_can_open_the_patient(monkeypatch) -> None:

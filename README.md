@@ -45,7 +45,7 @@ uv run --locked python start.py
 
 Instala las dependencias bloqueadas, compila la interfaz, arranca un único servidor en `127.0.0.1` y abre el navegador.
 Carga una cohorte sintética y determinista de 96 pacientes y 813 prestaciones. Las reglas y el historial de «Administración de
-datos» se conservan; un CSV confirmado sustituye a la cohorte solo hasta el siguiente arranque (`--keep-imports` lo mantiene). Otras opciones: `--fixtures` (datos mínimos de las pruebas),
+datos» se conservan; un CSV confirmado sustituye a la cohorte solo hasta el siguiente arranque (`--keep-imports` lo recupera). Otras opciones: `--fixtures` (datos mínimos de las pruebas),
 `--port`, `--no-browser`, `--skip-build`. Lo que se guarda queda fuera del repositorio
 (`%LOCALAPPDATA%/OncoPath-VH`, `~/Library/Application Support/OncoPath-VH` o `~/.local/share/OncoPath-VH`).
 
