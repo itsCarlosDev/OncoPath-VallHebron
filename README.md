@@ -62,7 +62,9 @@ no aparecen el logotipo ni la mascota, y el campus 3D se dibuja con volúmenes g
 - `apps/`: adaptadores FastAPI finos. `src/hackcore/`: dominio en Python 3.12 (DuckDB, pandas).
 - Contratos espejados entre `src/hackcore/contracts.py` y `web/src/lib/contracts.ts`.
 - Dictado opcional en local (Whisper mediante `pywhispercpp`). El modelo no se descarga solo: añade
-  `--with-voice-model` al arranque (unos 490 MB). La lectura en voz alta usa las voces del navegador.
+  `--with-voice-model` al arranque (unos 490 MB). La lectura en voz alta usa las voces del navegador; con `--with-tts`
+  se instala además la voz neuronal local (Piper, GPL-3.0; voz castellana CC0 y catalana CC BY-SA 3.0 ES). Ni el motor
+  ni las voces se distribuyen con este repositorio.
 
 ## Pruebas
 
@@ -89,8 +91,9 @@ desarrollo de esa base no forma parte de este repositorio.
 
 - Sin autenticación ni autorización; pensado solo para loopback.
 - Las frecuencias y tiempos describen datos sintéticos; no son resultados clínicos.
-- El campus futuro y las rutas entre edificios son aproximaciones ilustrativas. La posición de los edificios del campus
-  generado desde CAD puede desviarse varios metros (hasta unos 35 m en el peor punto de referencia medido).
+- El campus futuro y las rutas entre edificios son aproximaciones ilustrativas. Tres edificios que el CAD municipal no
+  incluye se dibujan como prismas con la huella y las plantas de OpenStreetMap. Algún rótulo puede quedar oculto al
+  solaparse con otro (por ejemplo, VHIR Collserola en la vista inicial).
 - El proyecto original podía mostrar además, en «Editor de vías», un explorador HTML que no se distribuye porque contiene
   datos de pacientes. Sin él, la pantalla muestra el tablero de vías sobre la cohorte sintética.
 - El dictado y la lectura en voz alta se han probado solo en Windows con Chrome.
@@ -106,5 +109,6 @@ autores.** Los datos y recursos de terceros conservan sus propias licencias:
   CAD 3D», [Ajuntament de Barcelona](https://portaldades.ajuntament.barcelona.cat/mapes/146),
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adaptaciones: conversión desde DWG, recorte del entorno,
   alineación con el mapa, eliminación de duplicados, triangulación y asignación de edificios. El modelo del campus
-  usa además contornos de OpenStreetMap (ODbL) para identificar edificios; se regenera con `scripts/build_campus_cad.py`.
+  usa además datos de OpenStreetMap (ODbL): contornos para identificar edificios, y huella y plantas para los tres que
+  faltan en el CAD. Se regenera con `scripts/build_campus_cad.py`.
 - Vall d'Hebron es una denominación de sus titulares; este repositorio no implica respaldo institucional.
