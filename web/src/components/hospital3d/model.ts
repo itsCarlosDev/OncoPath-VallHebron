@@ -149,7 +149,7 @@ function keepFeatures(geometry: BufferGeometry, keep: Set<number>): boolean {
 }
 
 /** Añade las cubiertas (caras casi horizontales) a la lista de huellas en planta. */
-function collectFootprints(geometry: BufferGeometry, matrixWorld: Matrix4, out: number[]) {
+export function collectFootprints(geometry: BufferGeometry, matrixWorld: Matrix4, out: number[]) {
   const pos = geometry.getAttribute('position')
   const index = geometry.index
   if (!index) return

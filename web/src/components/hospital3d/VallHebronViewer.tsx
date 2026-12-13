@@ -5,6 +5,7 @@ import type { WorldBackdrop } from '../worldbuilder/render/WorldTypes'
 import { Ground } from '../worldbuilder/render/Ground'
 import WorldViewer from '../worldbuilder/render/WorldViewer'
 import { CampusAtmosphere, CampusLens } from './CampusAtmosphere'
+import { CAD_CAMPUS_ATTRIBUTION, CAD_CAMPUS_URL, loadCadCampus } from './cadCampus'
 import { buildGroundGrid, placeTrees } from './campusGround'
 import { CampusLabelOverlay, CampusLabelProjector, type LabelNodes } from './CampusLabels'
 import { CAMPUS_ZONE_ORIGIN, CAMPUS_ZONE_SIZE, campusGroundHeight } from './campusCoordinates'
@@ -23,6 +24,9 @@ import type { CameraView } from '../worldbuilder/render/WorldTypes'
 
 export const CAMPUS_RADIUS = 700
 const MODEL_URL = '/models/vall-hebron/vh2.glb'
+/** `vh2.glb` no se distribuye: sin él (o con `?campus=cad`) se usa el campus generado desde el CAD municipal. */
+const useCadCampus = () =>
+  !(typeof __HAS_VH2__ === 'undefined' || __HAS_VH2__) || new URLSearchParams(window.location.search).get('campus') === 'cad'
 /** Semilado del terreno y de la rejilla de huellas (m): algo más que el radio de edificios conservados. */
 const GROUND_EXTENT = 760
 const GROUND_CELL = 2
@@ -77,6 +81,7 @@ export default function VallHebronViewer({ journey, future = false, hgSource = d
   const futureLabel = useRef<HTMLDivElement>(null)
   const ground = useMemo(() => (model ? buildCampusGround(model) : null), [model])
   const view = props.mode === 'view'
+  const [cadCampus] = useState(useCadCampus)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -84,17 +89,19 @@ export default function VallHebronViewer({ journey, future = false, hgSource = d
     let loaded: LoadedModel | undefined
     let cad: LoadedHgCad | null = null
     // Hospital General del CAD 3D municipal; si no se puede cargar, se conserva el de vh2.glb (sin ocultar nada).
-    const cadPromise = hgSource === 'cad' ? loadHgCad(HG_CAD_URL, controller.signal).catch(() => null) : Promise.resolve(null)
+    const cadPromise = hgSource === 'cad' && !cadCampus ? loadHgCad(HG_CAD_URL, controller.signal).catch(() => null) : Promise.resolve(null)
     cadPromise.then((result) => {
       cad = result
       if (controller.signal.aborted) throw new Error('cancelado')
+      const onProgress = (bytes: number, total: number) => {
+        if (!controller.signal.aborted) setProgress({ loaded: bytes, total })
+      }
+      if (cadCampus) return loadCadCampus(CAD_CAMPUS_URL, { signal: controller.signal, onProgress })
       return loadModel(MODEL_URL, {
         radius: CAMPUS_RADIUS,
         signal: controller.signal,
         hide: result ? isHospitalGeneral : undefined,
-        onProgress: (bytes, total) => {
-          if (!controller.signal.aborted) setProgress({ loaded: bytes, total })
-        },
+        onProgress,
       })
     }).then((result) => {
       if (controller.signal.aborted) {
@@ -113,7 +120,7 @@ export default function VallHebronViewer({ journey, future = false, hgSource = d
       loaded?.dispose()
       cad?.dispose()
     }
-  }, [attempt, hgSource])
+  }, [attempt, cadCampus, hgSource])
 
   // Solo en desarrollo: diagnóstico de la escena para las capturas y mediciones reproducibles.
   useEffect(() => {
@@ -205,9 +212,10 @@ export default function VallHebronViewer({ journey, future = false, hgSource = d
       {view && journey && <PatientJourneyLabel node={journeyLabel} />}
       {view && future && <FutureCampusLabel node={futureLabel} />}
       <p className="pointer-events-none absolute top-2 left-2 z-10 max-w-[calc(100%-4rem)] rounded-md bg-card/90 px-2 py-1 text-[10px] leading-snug text-muted-foreground sm:text-[11px]">
-        © <a className="pointer-events-auto underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors (ODbL) · Cesium ion
+        © <a className="pointer-events-auto underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors (ODbL){!cadCampus && ' · Cesium ion'}
         <span className="block">Recreación conceptual aproximada · no es un plano asistencial</span>
         {hgCad && <span className="block">{HG_CAD_ATTRIBUTION}</span>}
+        {cadCampus && <span className="block">{CAD_CAMPUS_ATTRIBUTION}</span>}
         {view && future && <span className="block">TO-BE: {TEIXONERA_INFO.name}, volumetría conceptual en posición aproximada</span>}
       </p>
     </>
