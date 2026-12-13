@@ -61,7 +61,7 @@ def engine_status() -> SttStatusResult:
         return SttStatusResult(
             False, "missing-model", "whisper.cpp", path.name if path else model_store.SMALL.name,
             "Falta el modelo verificado. Descárgalo con: "
-            f"{SETUP_HINT} (o define HACK_WHISPER_MODEL).",
+            f"{SETUP_HINT}.",
         )  # fmt: skip
     return SttStatusResult(True, "ok", "whisper.cpp", path.name, "Motor local disponible.")
 
