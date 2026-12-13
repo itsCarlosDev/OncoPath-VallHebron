@@ -72,6 +72,11 @@ def main() -> None:
     parser.add_argument("--fixtures", action="store_true", help="usar los fixtures mínimos en lugar de la cohorte")
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument(
+        "--with-voice-model",
+        action="store_true",
+        help="descargar (una vez, unos 490 MB desde Hugging Face) el modelo local de dictado",
+    )
+    parser.add_argument(
         "--keep-imports", action="store_true", help="conservar las importaciones de Excel/CSV entre arranques"
     )
     parser.add_argument("--skip-build", action="store_true", help="reutilizar web/dist ya compilado")
@@ -96,6 +101,13 @@ def main() -> None:
     for extra in EXTRAS:
         sync += ["--extra", extra]
     subprocess.run(sync, cwd=ROOT, check=True)
+    if args.with_voice_model:
+        from hackcore.stt import model_store
+
+        try:
+            print(f"OncoPath: modelo de dictado en {model_store.ensure_model()}", flush=True)
+        except model_store.ModelError as exc:
+            fail(f"No se pudo preparar el modelo de dictado: {exc}")
     if not (WEB / "node_modules" / ".package-lock.json").is_file():
         subprocess.run([npm, "ci", "--ignore-scripts"], cwd=WEB, env=env, check=True)
     if not args.skip_build or not (WEB / "dist" / "index.html").is_file():

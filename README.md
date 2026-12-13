@@ -57,7 +57,8 @@ Algunos recursos originales (logotipo, mascota Nodi y uno de los modelos 3D) no 
 - `web/`: React 19, TypeScript, Vite, Tailwind CSS, MapLibre GL, Three.js con react-three-fiber y Recharts.
 - `apps/`: adaptadores FastAPI finos. `src/hackcore/`: dominio en Python 3.12 (DuckDB, pandas).
 - Contratos espejados entre `src/hackcore/contracts.py` y `web/src/lib/contracts.ts`.
-- Voz opcional en local (Whisper mediante `pywhispercpp`); el modelo no se descarga solo.
+- Dictado opcional en local (Whisper mediante `pywhispercpp`). El modelo no se descarga solo: añade
+  `--with-voice-model` al arranque (unos 490 MB). La lectura en voz alta usa las voces del navegador.
 
 ## Pruebas
 
@@ -68,15 +69,16 @@ node --test tests/web/*.test.ts
 
 ## Equipo y contribuciones
 
-Según el historial de Git del proyecto original:
+Según los commits del proyecto original fechados el 27 y 28 de noviembre de 2026, posteriores a su commit inicial:
 
-- **Carlos Morales Artés** (`itsCarlosDev`): autor de la mayoría de los commits.
-- **RubenCamus**: primer visor 3D del mapa, mejoras de la vista de pacientes del perfil médico, tablero del editor de
-  vías e integración de su explorador visual.
+- **Carlos Morales Artés** (`itsCarlosDev`): análisis OncoPath (cuellos de botella e insights), identidad visual y
+  perfiles de demostración, integración del mapa y entrega.
+- **RubenCamus**: primer visor 3D, mejoras de la vista de pacientes del perfil médico, tablero del editor de vías e
+  integración de su explorador visual.
 - **Francois0405**: mapa 2D con seguimiento de recorridos, rutas por el campus y ajustes de la vista de desarrollo.
 
-El equipo partió de una base propia preparada antes del evento; la infraestructura de desarrollo de esa base no forma
-parte de este repositorio.
+El commit inicial incorporaba una base propia preparada antes del evento; su infraestructura de desarrollo no forma parte
+de este repositorio.
 
 ## Limitaciones
 
