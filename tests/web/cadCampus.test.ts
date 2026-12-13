@@ -20,15 +20,16 @@ const positions = floats(0)
 const ids = floats(1)
 const buildings = json.meshes[0].extras.buildings
 
-const centroid = (number: string) => {
-  let x = 0, z = 0, n = 0
+// Centro de la caja del edificio: el mismo punto en el que el visor coloca su rótulo.
+const centre = (number: string) => {
+  const xs: number[] = [], zs: number[] = []
   for (let i = 0; i < ids.length; i++) {
     if (!buildings[ids[i]].name?.startsWith(`${number}- `)) continue
-    x += positions[i * 3]
-    z += positions[i * 3 + 2]
-    n += 1
+    xs.push(positions[i * 3])
+    zs.push(positions[i * 3 + 2])
   }
-  return n ? { x: x / n, z: z / n } : null
+  const mid = (v: number[]) => (v.reduce((a, b) => Math.min(a, b)) + v.reduce((a, b) => Math.max(a, b))) / 2
+  return xs.length ? { x: mid(xs), z: mid(zs) } : null
 }
 
 test('atribuye las fuentes y se limita al radio del campus', () => {
@@ -37,12 +38,18 @@ test('atribuye las fuentes y se limita al radio del campus', () => {
   for (let i = 0; i < positions.length; i += 3) assert.ok(Math.hypot(positions[i], positions[i + 2]) < 900)
 })
 
-test('los edificios numerados caen donde los espera el recorrido (error mediano < 15 m, máximo < 45 m)', () => {
+test('incluye los edificios que las hojas CAD no traen', () => {
+  const extruded = buildings.filter((b) => (b as { source?: string }).source === 'osm')
+  assert.equal(extruded.length, 3)
+  assert.ok(extruded.some((b) => b.name?.startsWith('6- ')))
+})
+
+test('los edificios numerados caen donde los espera el recorrido (error mediano < 8 m, máximo < 20 m)', () => {
   const errors = GEO_ANCHORS.flatMap(([number, , , x, z]) => {
-    const c = centroid(number)
+    const c = centre(number)
     return c ? [Math.hypot(c.x - x, c.z - z)] : []
   }).sort((a, b) => a - b)
   assert.ok(errors.length >= 10, `solo ${errors.length} anclas rotuladas`)
-  assert.ok(errors[Math.floor(errors.length / 2)] < 15, `mediana ${errors[Math.floor(errors.length / 2)]}`)
-  assert.ok(errors.at(-1)! < 45, `máximo ${errors.at(-1)}`)
+  assert.ok(errors[Math.floor(errors.length / 2)] < 8, `mediana ${errors[Math.floor(errors.length / 2)]}`)
+  assert.ok(errors.at(-1)! < 20, `máximo ${errors.at(-1)}`)
 })

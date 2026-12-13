@@ -27,6 +27,23 @@ def fail(message: str) -> None:
     raise SystemExit(f"OncoPath: {message}")
 
 
+def install_neural_voices() -> None:
+    """Voces Piper en la caché de usuario, con URL y SHA-256 fijados en `tts/voices.py`."""
+    from hackcore.stt import model_store
+    from hackcore.tts import voices
+
+    os.environ.pop("HACK_TTS_DIR", None)  # el servidor arranca sin ella: misma caché para ambos
+    root = voices.cache_root()
+    for voice in voices.VOICES:
+        print(f"OncoPath: voz {voice.name}, licencia {voice.license}", flush=True)
+        for file in voice.files:
+            spec = model_store.ModelSpec(file.name, file.url, file.sha256, file.size)
+            try:
+                model_store.ensure_model(spec, root)
+            except model_store.ModelError as exc:
+                fail(f"No se pudo preparar la voz {voice.id}: {exc}")
+
+
 def storage_root() -> Path:
     if sys.platform == "win32":
         base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
@@ -83,6 +100,11 @@ def main() -> None:
         help="descargar (una vez, unos 490 MB desde Hugging Face) el modelo local de dictado",
     )
     parser.add_argument(
+        "--with-tts",
+        action="store_true",
+        help="instalar la voz neuronal local (Piper, GPL-3.0) y descargar sus voces (unos 130 MB)",
+    )
+    parser.add_argument(
         "--keep-imports",
         action="store_true",
         help="recuperar como pacientes la última importación CSV confirmada",
@@ -114,7 +136,7 @@ def main() -> None:
 
     print("OncoPath: preparando dependencias bloqueadas…", flush=True)
     sync = [uv, "sync", "--locked", "--inexact"]
-    for extra in EXTRAS:
+    for extra in (*EXTRAS, *(("tts",) if args.with_tts else ())):
         sync += ["--extra", extra]
     subprocess.run(sync, cwd=ROOT, check=True)
     if args.with_voice_model:
@@ -124,6 +146,8 @@ def main() -> None:
             print(f"OncoPath: modelo de dictado en {model_store.ensure_model()}", flush=True)
         except model_store.ModelError as exc:
             fail(f"No se pudo preparar el modelo de dictado: {exc}")
+    if args.with_tts:
+        install_neural_voices()
     if not (WEB / "node_modules" / ".package-lock.json").is_file():
         subprocess.run([npm, "ci", "--ignore-scripts"], cwd=WEB, env=env, check=True)
     if not args.skip_build or not (WEB / "dist" / "index.html").is_file():

@@ -12,7 +12,7 @@ import type { BuildingBase } from './terrain'
 export const CAD_CAMPUS_URL = '/models/campus-cad/campus.glb'
 export const CAD_CAMPUS_ATTRIBUTION = 'Volúmenes adaptados del CAD 3D © Ajuntament de Barcelona (CC BY 4.0)'
 
-type Extent = { sx: number; sz: number; n: number; minY: number; maxY: number }
+type Extent = { sx: number; sz: number; n: number; minX: number; maxX: number; minZ: number; maxZ: number; minY: number; maxY: number }
 
 export async function loadCadCampus(url: string, { signal, onProgress }: Omit<LoadOptions, 'hide' | 'radius'> = {}): Promise<LoadedModel> {
   const buffer = await fetchModel(url, { signal, onProgress })
@@ -40,23 +40,28 @@ export async function loadCadCampus(url: string, { signal, onProgress }: Omit<Lo
   for (let i = 0; i < pos.count; i++) {
     const id = feature.getX(i)
     let e = extents.get(id)
-    if (!e) extents.set(id, (e = { sx: 0, sz: 0, n: 0, minY: Infinity, maxY: -Infinity }))
+    if (!e) extents.set(id, (e = { sx: 0, sz: 0, n: 0, minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity, minY: Infinity, maxY: -Infinity }))
     e.sx += pos.getX(i)
     e.sz += pos.getZ(i)
     e.n += 1
+    e.minX = Math.min(e.minX, pos.getX(i))
+    e.maxX = Math.max(e.maxX, pos.getX(i))
+    e.minZ = Math.min(e.minZ, pos.getZ(i))
+    e.maxZ = Math.max(e.maxZ, pos.getZ(i))
     e.minY = Math.min(e.minY, pos.getY(i))
     e.maxY = Math.max(e.maxY, pos.getY(i))
   }
 
   // Los volúmenes de un mismo edificio comparten base, familia y rejilla de ventanas.
-  const named = new Map<string, { sx: number; sz: number; weight: number; base: number; top: number }>()
+  const named = new Map<string, { minX: number; maxX: number; minZ: number; maxZ: number; base: number; top: number }>()
   for (const [id, e] of extents) {
     const name = records[id]?.name
     if (!name) continue
-    const g = named.get(name) ?? { sx: 0, sz: 0, weight: 0, base: Infinity, top: -Infinity }
-    g.sx += e.sx
-    g.sz += e.sz
-    g.weight += e.n
+    const g = named.get(name) ?? { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity, base: Infinity, top: -Infinity }
+    g.minX = Math.min(g.minX, e.minX)
+    g.maxX = Math.max(g.maxX, e.maxX)
+    g.minZ = Math.min(g.minZ, e.minZ)
+    g.maxZ = Math.max(g.maxZ, e.maxZ)
     g.base = Math.min(g.base, e.minY)
     g.top = Math.max(g.top, e.maxY)
     named.set(name, g)
@@ -97,7 +102,8 @@ export async function loadCadCampus(url: string, { signal, onProgress }: Omit<Lo
 
   const footprints: number[] = []
   collectFootprints(geometry, mesh.matrixWorld, footprints)
-  const landmarks: Landmark[] = [...named].map(([name, g]) => ({ name, ...shortLabel(name), x: g.sx / g.weight, z: g.sz / g.weight, top: g.top }))
+  // Rótulo en el centro de la caja del edificio: la media de vértices se desplaza hacia donde hay más detalle.
+  const landmarks: Landmark[] = [...named].map(([name, g]) => ({ name, ...shortLabel(name), x: (g.minX + g.maxX) / 2, z: (g.minZ + g.maxZ) / 2, top: g.top }))
 
   return {
     group,

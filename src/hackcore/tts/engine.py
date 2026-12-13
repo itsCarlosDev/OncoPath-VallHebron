@@ -1,6 +1,6 @@
 """Motor Piper (extra opcional `tts`) y su ciclo de vida. Nunca descarga nada.
 
-Las voces se buscan en la caché de usuario que rellena `scripts/dev.py setup --profile web
+Las voces se buscan en la caché de usuario que rellena `start.py
 --with-tts` (`voices.cache_root()`, verificadas con SHA-256). Sin el paquete `piper-tts` o sin
 ninguna voz instalada, `tts_status()` lo explica y `synthesize()` falla con un `TtsError`
 recuperable: la interfaz sigue con Web Speech.
@@ -28,7 +28,7 @@ MAX_CHARS = 500  # igual que `tts_text` del asistente
 SPEED_MIN, SPEED_MAX = 0.75, 1.25
 IDLE_UNLOAD_S = 120.0  # las voces cargadas se liberan tras este tiempo sin uso
 MAX_WAITING = 3  # peticiones esperando turno; la siguiente recibe «ocupado»
-SETUP_HINT = "La voz neuronal local no está incluida en esta versión; se usan las del navegador."
+SETUP_HINT = "uv run --locked python start.py --with-tts"
 
 Reason = Literal[
     "missing-package", "missing-voice", "bad-voice", "bad-text", "busy", "engine-failed"
@@ -67,12 +67,12 @@ def tts_status() -> TtsStatusResult:
     if not has_package():
         return TtsStatusResult(
             False, "missing-package", "piper", voices,
-            f"Falta el paquete piper-tts. {SETUP_HINT}",
+            f"Falta el paquete piper-tts. Instálalo con: {SETUP_HINT}.",
         )  # fmt: skip
     if not any(v.installed for v in voices):
         return TtsStatusResult(
             False, "missing-voice", "piper", voices,
-            f"No hay voces verificadas. {SETUP_HINT}",
+            f"No hay voces verificadas. Descárgalas con: {SETUP_HINT}.",
         )  # fmt: skip
     return TtsStatusResult(True, "ok", "piper", voices, "Voz neuronal local disponible.")
 

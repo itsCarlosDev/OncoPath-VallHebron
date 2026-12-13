@@ -89,3 +89,16 @@ def test_dictation_accepts_the_origin_served_by_the_launcher(monkeypatch) -> Non
     monkeypatch.setenv(stt_ws.EXTRA_ORIGINS_ENV, start.own_origins(54321))
     accepted = stt_ws._extra_origins()
     assert accepted == {"http://127.0.0.1:54321", "http://localhost:54321"}
+
+
+def test_neural_voices_are_downloaded_with_their_pinned_hashes(monkeypatch) -> None:
+    from hackcore.stt import model_store
+    from hackcore.tts import voices
+
+    seen = []
+    monkeypatch.setattr(model_store, "ensure_model", lambda spec, root: seen.append((spec, root)))
+    monkeypatch.setenv("HACK_TTS_DIR", "heredada")
+    start.install_neural_voices()
+    expected = [(f.name, f.sha256, f.size) for v in voices.VOICES for f in v.files]
+    assert [(s.name, s.sha256, s.size) for s, _ in seen] == expected
+    assert {root for _, root in seen} == {voices.cache_root()}

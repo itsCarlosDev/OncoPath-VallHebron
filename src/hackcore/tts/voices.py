@@ -1,5 +1,5 @@
 """Catálogo de voces de Piper y su caché de usuario. Solo biblioteca estándar y sin imports de
-`hackcore`: `scripts/dev.py setup --with-tts` lo carga por ruta antes de que exista el entorno.
+`hackcore`: `start.py --with-tts` usa este catálogo para descargarlas.
 
 Los pesos NO se distribuyen con el repositorio: cada persona los descarga de forma explícita desde
 Hugging Face, a una revisión inmutable y con el SHA-256 de abajo (ver `docs/TTS.md` y

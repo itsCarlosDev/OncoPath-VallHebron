@@ -48,6 +48,12 @@ NAMES = {
 }
 # El Hospital General es una relación en OSM: contorno que contiene sus puntos.
 OUTLINES = {"way/34210754": "1"}
+# Edificios que las hojas CAD no traen. Se extruyen desde su huella, con las plantas que declara
+# OpenStreetMap (`building:levels`, consultado el 2026-12-13): VHIR Central, aparcamiento BSM
+# Sant Genís y depósito municipal.
+MISSING = {"way/1227851239": 4, "way/262109340": 4, "way/34210796": 3}
+FLOOR_HEIGHT = 3.5
+NEIGHBOURS = 5
 
 
 def campus_buildings() -> dict[str, str]:
@@ -121,6 +127,38 @@ def triangulate(points: list[tuple[float, float, float]]) -> list[tuple[int, int
     return triangles
 
 
+def extrude(ring: list[tuple[float, float]], base: float, top: float):
+    """Muros y cubierta de una huella, con las caras hacia fuera. Devuelve (puntos, triángulos)."""
+    points: list[tuple[float, float, float]] = []
+    triangles: list[tuple[int, int, int]] = []
+
+    def normal(a, b, c) -> tuple[float, float, float]:
+        u = [b[k] - a[k] for k in range(3)]
+        v = [c[k] - a[k] for k in range(3)]
+        return (
+            u[1] * v[2] - u[2] * v[1],
+            u[2] * v[0] - u[0] * v[2],
+            u[0] * v[1] - u[1] * v[0],
+        )
+
+    for (ax, az), (bx, bz) in zip(ring, ring[1:] + ring[:1], strict=True):
+        quad = [(ax, base, az), (bx, base, bz), (bx, top, bz), (ax, top, az)]
+        n = normal(*quad[:3])
+        length = math.hypot(n[0], n[2]) or 1.0
+        probe = ((ax + bx) / 2 + 0.05 * n[0] / length, (az + bz) / 2 + 0.05 * n[2] / length)
+        order = ((0, 2, 1), (0, 3, 2)) if inside(*probe, ring) else ((0, 1, 2), (0, 2, 3))
+        start = len(points)
+        points.extend(quad)
+        triangles.extend(tuple(start + i for i in tri) for tri in order)
+    start = len(points)
+    roof = [(x, top, z) for x, z in ring]
+    points.extend(roof)
+    for a, b, c in triangulate(roof):
+        up = normal(roof[a], roof[b], roof[c])[1] > 0
+        triangles.append((start + a, start + (b if up else c), start + (c if up else b)))
+    return points, triangles
+
+
 def write_glb(path: Path, positions, ids, indices, buildings) -> None:
     blob = bytearray()
     views = []
@@ -143,7 +181,8 @@ def write_glb(path: Path, positions, ids, indices, buildings) -> None:
             "copyright": "CAD 3D © Ajuntament de Barcelona (CC BY 4.0) "
             "https://creativecommons.org/licenses/by/4.0/ · source: "
             "https://portaldades.ajuntament.barcelona.cat/mapes/146 · adapted: cropped to "
-            "700 m, reprojected, triangulated · footprints © OpenStreetMap contributors (ODbL)",
+            "700 m, reprojected, triangulated; three buildings missing from the CAD extruded from "
+            "OpenStreetMap footprints and levels · footprints © OpenStreetMap contributors (ODbL)",
         },
         "scene": 0,
         "scenes": [{"nodes": [0]}],
@@ -191,6 +230,7 @@ def main(sheets: list[str]) -> None:
     campus = [(f["outer"], labels[f["osm"]]) for f in footprints if f["osm"] in labels]
     to_lonlat = Transformer.from_crs(25831, 4326, always_xy=True)
     positions, ids, indices, buildings, seen = [], [], [], [], set()
+    levels_cad: list[tuple[float, float, float, float]] = []  # centro, base y remate
     for sheet in sheets:
         for mesh in ezdxf.readfile(sheet).modelspace().query("MESH"):
             raw = [tuple(v) for v in mesh.vertices]
@@ -206,6 +246,7 @@ def main(sheets: list[str]) -> None:
             if key in seen:
                 continue
             seen.add(key)
+            levels_cad.append((cx, cz, min(p[1] for p in points), max(p[1] for p in points)))
             clng, clat = sum(lng) / len(lng), sum(lat) / len(lat)
             name = next((label for ring, label in campus if inside(clng, clat, ring)), None)
             building = len(buildings)
@@ -217,6 +258,30 @@ def main(sheets: list[str]) -> None:
                 face = list(face)
                 for tri in triangulate([points[i] for i in face]):
                     indices.extend(base + face[i] for i in tri)
+    by_osm = {f["osm"]: f["outer"] for f in footprints}
+    for osm, levels in MISSING.items():
+        ring = [to_model(lng, lat) for lng, lat in by_osm[osm]]
+        if ring[0] == ring[-1]:
+            ring.pop()
+        # La cota la fijan los remates de cubierta que el CAD trae dentro de la huella; sin ellos,
+        # el suelo de los volúmenes más próximos.
+        height = levels * FLOOR_HEIGHT
+        roofs = [high for x, z, _, high in levels_cad if inside(x, z, ring)]
+        if roofs:
+            base = max(roofs) - height
+        else:
+            mx, mz = (sum(p[k] for p in ring) / len(ring) for k in (0, 1))
+            near = sorted(levels_cad, key=lambda v: math.hypot(v[0] - mx, v[1] - mz))[:NEIGHBOURS]
+            base = sorted(v[2] for v in near)[len(near) // 2]
+        points, triangles = extrude(ring, base, base + height)
+        name = labels.get(osm)
+        building = len(buildings)
+        buildings.append({"source": "osm", **({"name": name} if name else {})})
+        start = len(positions)
+        positions.extend(points)
+        ids.extend([float(building)] * len(points))
+        indices.extend(start + i for tri in triangles for i in tri)
+        print(f"extruido {osm}: {levels} plantas, cota {base:.1f} -> {base + height:.1f}")
     write_glb(OUTPUT, positions, ids, indices, buildings)
     named = sorted({b["name"] for b in buildings if "name" in b})
     sys.stdout.reconfigure(encoding="utf-8")
