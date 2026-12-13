@@ -20,7 +20,7 @@ export const AI_DOCK_COACHMARK: CoachmarkConfig = {
   title: '¿Sabías que puedes hablarme?',
   body: ({ sttUnavailable }) =>
     sttUnavailable
-      ? 'Pulsa aquí para abrir las herramientas de voz. La transcripción local no está disponible ahora (ver docs/STT.md). Todavía no hay respuestas de IA.'
+      ? 'Pulsa aquí para abrir las herramientas de voz. La transcripción local no está disponible ahora. Todavía no hay respuestas de IA.'
       : 'Pulsa aquí para dictar una pregunta. El dictado usa Whisper en este equipo cuando está instalado. Todavía no hay respuestas de IA.',
   actionLabel: 'Abrir asistente',
   closeLabel: 'Cerrar consejo',

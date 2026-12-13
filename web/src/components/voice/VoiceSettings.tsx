@@ -15,7 +15,7 @@ const BTN =
  * Selector discreto de voz: voces del navegador (Web Speech) y, si está instalada, la voz neuronal local (Piper, opcional).
  * Las del navegador en línea requieren consentimiento explícito; la neuronal es local y el texto no sale del equipo. La
  * preferencia (id de voz, velocidad, tono) se recuerda en `localStorage`; el consentimiento NO. No promete voces que el
- * sistema no tenga y nunca descarga nada: instalar la voz neuronal es una acción explícita (docs/TTS.md).
+ * sistema no tenga y nunca descarga nada: la voz neuronal no forma parte de esta distribución.
  */
 export function VoiceSettings({ lang, className }: { lang: AssistantLang; className?: string }) {
   const speech = useSpeechState()
@@ -113,7 +113,7 @@ export function VoiceSettings({ lang, className }: { lang: AssistantLang; classN
           )}
           {neuralMissing && (
             <p data-neural-hint className="text-muted-foreground">
-              Voz neuronal local no instalada (opcional). Se instala a petición con <code className="text-muted-foreground">uv run python scripts/dev.py setup --profile web --with-tts</code>; ver docs/TTS.md.
+              Voz neuronal local no incluida en esta versión; se usan las voces del navegador.
             </p>
           )}
 

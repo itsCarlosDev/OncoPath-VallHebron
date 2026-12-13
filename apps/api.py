@@ -1,6 +1,6 @@
 """Adaptador HTTP fino sobre hackcore. Sin lógica de negocio aquí.
 
-Arranque: uv run uvicorn apps.api:app --reload --port 8000  (o scripts/dev.py dev --profile web)
+Arranque: uv run uvicorn apps.api:app --reload --port 8000  (o start.py)
 Requiere el extra `api`.
 """
 

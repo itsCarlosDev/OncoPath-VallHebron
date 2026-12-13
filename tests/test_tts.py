@@ -78,7 +78,7 @@ def test_status_explains_missing_package_and_missing_voices(monkeypatch, tmp_pat
     monkeypatch.setattr(engine, "has_package", lambda: False)
     status = tts_status()
     assert (status.available, status.reason) == (False, "missing-package")
-    assert "--with-tts" in status.detail and all(not v.installed for v in status.voices)
+    assert "no está incluida" in status.detail and all(not v.installed for v in status.voices)
     monkeypatch.setattr(engine, "has_package", lambda: True)
     status = tts_status()
     assert (status.available, status.reason) == (False, "missing-voice")

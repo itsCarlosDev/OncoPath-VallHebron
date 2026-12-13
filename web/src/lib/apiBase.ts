@@ -41,7 +41,7 @@ export function resolveBackend(native: boolean, raw: string | undefined): Backen
   if (isLoopbackHost(url.hostname)) {
     return {
       kind: 'invalid',
-      message: 'VITE_API_BASE_URL no puede apuntar a localhost/127.0.0.1/::1: dentro de la app instalada serían el propio móvil (o el origen de la app), no tu ordenador. Usa el dominio HTTPS del backend autorizado (docs/MOBILE.md).',
+      message: 'VITE_API_BASE_URL no puede apuntar a localhost/127.0.0.1/::1: dentro de la app instalada serían el propio móvil (o el origen de la app), no tu ordenador. Usa el dominio HTTPS del backend autorizado.',
     }
   }
   return { kind: 'absolute', base: `${url.origin}${url.pathname.replace(/\/+$/, '')}` }

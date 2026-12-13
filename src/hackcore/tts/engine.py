@@ -28,7 +28,7 @@ MAX_CHARS = 500  # igual que `tts_text` del asistente
 SPEED_MIN, SPEED_MAX = 0.75, 1.25
 IDLE_UNLOAD_S = 120.0  # las voces cargadas se liberan tras este tiempo sin uso
 MAX_WAITING = 3  # peticiones esperando turno; la siguiente recibe «ocupado»
-SETUP_HINT = "uv run --locked python scripts/dev.py setup --profile web --with-tts"
+SETUP_HINT = "La voz neuronal local no está incluida en esta versión; se usan las del navegador."
 
 Reason = Literal[
     "missing-package", "missing-voice", "bad-voice", "bad-text", "busy", "engine-failed"
@@ -67,12 +67,12 @@ def tts_status() -> TtsStatusResult:
     if not has_package():
         return TtsStatusResult(
             False, "missing-package", "piper", voices,
-            f"Falta el paquete piper-tts. Instálalo con: {SETUP_HINT} (ver docs/TTS.md).",
+            f"Falta el paquete piper-tts. {SETUP_HINT}",
         )  # fmt: skip
     if not any(v.installed for v in voices):
         return TtsStatusResult(
             False, "missing-voice", "piper", voices,
-            f"No hay voces verificadas. Descárgalas con: {SETUP_HINT} (ver docs/TTS.md).",
+            f"No hay voces verificadas. {SETUP_HINT}",
         )  # fmt: skip
     return TtsStatusResult(True, "ok", "piper", voices, "Voz neuronal local disponible.")
 

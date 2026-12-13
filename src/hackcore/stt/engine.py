@@ -5,7 +5,7 @@ Nada se importa ni se descarga hasta que alguien lo pide: si falta el paquete o 
 
 El modelo se busca así (ver `model_store`): `HACK_WHISPER_MODEL` si está definida (ruta a un ggml,
 sin verificar) o, si no, el `ggml-small.bin` verificado de la caché de usuario que instala
-`scripts/dev.py setup --profile web --with-stt`. Este módulo nunca descarga nada.
+`start.py --with-voice-model`. Este módulo nunca descarga nada.
 
 Variables (ver .env.example):
   HACK_WHISPER_MODEL    Ruta a un modelo ggml propio (opcional).
@@ -46,7 +46,7 @@ def model_path() -> Path | None:
     return path
 
 
-SETUP_HINT = "uv run --locked python scripts/dev.py setup --profile web --with-stt"
+SETUP_HINT = "uv run --locked python start.py --with-voice-model"
 
 
 def engine_status() -> SttStatusResult:
@@ -54,14 +54,14 @@ def engine_status() -> SttStatusResult:
     if importlib.util.find_spec("pywhispercpp") is None:
         return SttStatusResult(
             False, "missing-package", "whisper.cpp", None,
-            f"Falta el paquete pywhispercpp. Instálalo con: {SETUP_HINT} (ver docs/STT.md).",
+            f"Falta el paquete pywhispercpp. Instálalo con: {SETUP_HINT}.",
         )  # fmt: skip
     path = model_path()
     if path is None or not path.is_file():
         return SttStatusResult(
             False, "missing-model", "whisper.cpp", path.name if path else model_store.SMALL.name,
             "Falta el modelo verificado. Descárgalo con: "
-            f"{SETUP_HINT} (o define HACK_WHISPER_MODEL; ver docs/STT.md).",
+            f"{SETUP_HINT} (o define HACK_WHISPER_MODEL).",
         )  # fmt: skip
     return SttStatusResult(True, "ok", "whisper.cpp", path.name, "Motor local disponible.")
 

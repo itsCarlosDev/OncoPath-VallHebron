@@ -54,7 +54,7 @@ def test_status_without_whisper_installed_explains_what_is_missing(monkeypatch):
     body = LOCAL.get("/api/stt/status").json()
     assert body["available"] is False
     assert body["reason"] == "missing-package"
-    assert "docs/STT.md" in body["detail"]
+    assert "start.py --with-voice-model" in body["detail"]
     assert set(body) == {"available", "reason", "engine", "model", "detail"}
 
 
@@ -266,7 +266,7 @@ def test_status_without_model_points_to_the_setup_command(monkeypatch, tmp_path)
         "missing-model",
         "ggml-small.bin",
     )
-    assert "setup --profile web --with-stt" in body["detail"]
+    assert "start.py --with-voice-model" in body["detail"]
     assert str(tmp_path) not in json.dumps(body)
 
 

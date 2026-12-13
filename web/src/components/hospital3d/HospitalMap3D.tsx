@@ -36,7 +36,6 @@ export function HospitalMap3D() {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <p>Arrastra para girar; botón derecho o dos dedos para desplazar; rueda o pellizco para acercar. Relieve, suelo, vegetación y fachadas son ilustrativos.</p>
-        {import.meta.env.DEV && <a className="underline" href="/dev/world-builder?preset=vall-hebron">Editar campus</a>}
       </div>
     </div>
   )

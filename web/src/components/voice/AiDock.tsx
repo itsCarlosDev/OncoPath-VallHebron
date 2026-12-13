@@ -92,8 +92,8 @@ const MIC_ERRORS: Partial<Record<MicStatus, string>> = {
 /** Aviso breve cuando la transcripción no está disponible; la visualización de voz sigue funcionando. */
 function sttNotice(stt: TranscriptionState): string | null {
   if (stt.phase !== 'unavailable') return null
-  if (stt.reason === 'missing-package') return 'Transcripción no instalada (ver docs/STT.md)'
-  if (stt.reason === 'missing-model') return 'Falta el modelo de Whisper (ver docs/STT.md)'
+  if (stt.reason === 'missing-package') return 'Transcripción no instalada (arranca con start.py)'
+  if (stt.reason === 'missing-model') return 'Falta el modelo de Whisper (start.py --with-voice-model)'
   return 'Motor de transcripción no accesible'
 }
 
