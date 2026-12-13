@@ -12,6 +12,12 @@ import type { BuildingBase } from './terrain'
 export const CAD_CAMPUS_URL = '/models/campus-cad/campus.glb'
 export const CAD_CAMPUS_ATTRIBUTION = 'Volúmenes adaptados del CAD 3D © Ajuntament de Barcelona (CC BY 4.0)'
 
+/**
+ * Altura del rótulo donde la del CAD lo aparta de su sitio original: el de CEMCAT quedaba más alto y, al no haber
+ * solapes, ocultaba el de VHIR Collserola. Solo mueve el rótulo, no el edificio.
+ */
+const LABEL_TOP: Readonly<Record<string, number>> = { '8': 225.5 }
+
 type Extent = { sx: number; sz: number; n: number; minX: number; maxX: number; minZ: number; maxZ: number; minY: number; maxY: number }
 
 export async function loadCadCampus(url: string, { signal, onProgress }: Omit<LoadOptions, 'hide' | 'radius'> = {}): Promise<LoadedModel> {
@@ -103,7 +109,7 @@ export async function loadCadCampus(url: string, { signal, onProgress }: Omit<Lo
   const footprints: number[] = []
   collectFootprints(geometry, mesh.matrixWorld, footprints)
   // Rótulo en el centro de la caja del edificio: la media de vértices se desplaza hacia donde hay más detalle.
-  const landmarks: Landmark[] = [...named].map(([name, g]) => ({ name, ...shortLabel(name), x: (g.minX + g.maxX) / 2, z: (g.minZ + g.maxZ) / 2, top: g.top }))
+  const landmarks: Landmark[] = [...named].map(([name, g]) => ({ name, ...shortLabel(name), x: (g.minX + g.maxX) / 2, z: (g.minZ + g.maxZ) / 2, top: LABEL_TOP[name.split('-')[0]] ?? g.top }))
 
   return {
     group,

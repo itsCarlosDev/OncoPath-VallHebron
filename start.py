@@ -34,6 +34,10 @@ def install_neural_voices() -> None:
 
     os.environ.pop("HACK_TTS_DIR", None)  # el servidor arranca sin ella: misma caché para ambos
     root = voices.cache_root()
+    print(
+        "OncoPath: las voces derivan de «lessac», con licencia solo para investigación (README).",
+        flush=True,
+    )
     for voice in voices.VOICES:
         print(f"OncoPath: voz {voice.name}, licencia {voice.license}", flush=True)
         for file in voice.files:

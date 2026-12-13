@@ -64,7 +64,9 @@ no aparecen el logotipo ni la mascota, y el campus 3D se dibuja con volúmenes g
 - Dictado opcional en local (Whisper mediante `pywhispercpp`). El modelo no se descarga solo: añade
   `--with-voice-model` al arranque (unos 490 MB). La lectura en voz alta usa las voces del navegador; con `--with-tts`
   se instala además la voz neuronal local (Piper, GPL-3.0; voz castellana CC0 y catalana CC BY-SA 3.0 ES). Ni el motor
-  ni las voces se distribuyen con este repositorio.
+  ni las voces se distribuyen con este repositorio. Ambas voces están afinadas a partir de la voz inglesa «lessac», cuyo
+  corpus tiene una [licencia solo para investigación, no comercial](https://www.cstr.ed.ac.uk/projects/blizzard/2013/lessac_blizzard2013/license.html);
+  revísala antes de usarlas.
 
 ## Pruebas
 
