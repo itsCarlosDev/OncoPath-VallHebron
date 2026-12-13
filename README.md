@@ -13,6 +13,14 @@ El recorrido diagnóstico y terapéutico de un paciente oncológico queda repart
 muestran el proceso. La aplicación reconstruye esa secuencia por paciente y por cohorte para que un equipo clínico
 pueda revisarla.
 
+## Capturas
+
+Tomadas de este repositorio con datos sintéticos y sin los recursos que no se distribuyen (ver más abajo).
+
+![Explorador de pacientes](docs/screenshots/pacientes.png)
+![Variantes frecuentes](docs/screenshots/variantes.png)
+![OncoPath](docs/screenshots/oncopath.png)
+
 ## Funcionalidades
 
 | Área | Qué hace |
@@ -42,7 +50,7 @@ datos» duran solo esa sesión (`--keep-imports` las conserva). Otras opciones: 
 (`%LOCALAPPDATA%/OncoPath-VH`, `~/Library/Application Support/OncoPath-VH` o `~/.local/share/OncoPath-VH`).
 
 Algunos recursos originales (logotipo, mascota Nodi y uno de los modelos 3D) no se distribuyen: ver
-[docs/ASSETS.md](docs/ASSETS.md). Sin ellos la aplicación arranca, pero su aspecto **no** es el que se presentó.
+[docs/ASSETS.md](docs/ASSETS.md). Sin ellos la aplicación arranca, pero su aspecto **no** es el que se presentó y **el campus 3D no se muestra**.
 
 ## Arquitectura y tecnologías
 
