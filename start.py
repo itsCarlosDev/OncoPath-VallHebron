@@ -9,7 +9,6 @@ import shutil
 import socket
 import subprocess
 import sys
-import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -40,7 +39,7 @@ def storage_root() -> Path:
     return result
 
 
-def environment(store: Path, *, fixtures: bool, imports: Path | None = None) -> dict[str, str]:
+def environment(store: Path, *, fixtures: bool) -> dict[str, str]:
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith(BLOCKED_PREFIXES)}
     env.update(
         {
@@ -49,13 +48,28 @@ def environment(store: Path, *, fixtures: bool, imports: Path | None = None) -> 
             "ONCOPATH_DEMO_COHORT": "0" if fixtures else "1",
             "HACK_MODE": "sample",
             "HACK_PATHWAYS_DIR": str(store / "pathways"),
-            "HACK_INGESTION_DIR": str(imports or store / "ingestion"),
+            "HACK_INGESTION_DIR": str(store / "ingestion"),
             "ANOMALY_DEMO_MODE": "1",
             "ANOMALY_REVIEW_STORE": str(store / "anomaly-review.json"),
             "AI_PROVIDER": "disabled",
         }
     )
     return env
+
+
+def deactivate_import(ingestion: Path) -> None:
+    """Vuelve a la cohorte sintética sin borrar reglas, historial ni ficheros importados."""
+    (ingestion / "active_view.json").unlink(missing_ok=True)
+    rules = ingestion / "rules.json"
+    if not rules.is_file():
+        return
+    state = json.loads(rules.read_text("utf-8"))
+    if state.get("active_import_id") is None:
+        return
+    state["active_import_id"] = None
+    draft = rules.with_suffix(".tmp")
+    draft.write_text(json.dumps(state, ensure_ascii=False), "utf-8")
+    draft.replace(rules)
 
 
 def healthy(url: str) -> bool:
@@ -81,7 +95,7 @@ def main() -> None:
     parser.add_argument(
         "--keep-imports",
         action="store_true",
-        help="conservar las importaciones de Excel/CSV entre arranques",
+        help="seguir usando como pacientes la última importación CSV confirmada",
     )
     parser.add_argument(
         "--skip-build", action="store_true", help="reutilizar web/dist ya compilado"
@@ -100,11 +114,10 @@ def main() -> None:
     store = storage_root()
     for name in ("pathways", "ingestion"):
         (store / name).mkdir(parents=True, exist_ok=True)
-    # Una importación previa sustituiría a la cohorte sintética: por defecto solo dura esta sesión.
-    session = None if args.keep_imports else tempfile.TemporaryDirectory(prefix="oncopath-imports-")
-    env = environment(
-        store, fixtures=args.fixtures, imports=Path(session.name) if session else None
-    )
+    # Un CSV confirmado sustituye a la cohorte sintética: no se arrastra al siguiente arranque.
+    if not args.keep_imports:
+        deactivate_import(store / "ingestion")
+    env = environment(store, fixtures=args.fixtures)
 
     print("OncoPath: preparando dependencias bloqueadas…", flush=True)
     sync = [uv, "sync", "--locked", "--inexact"]
@@ -170,8 +183,6 @@ def main() -> None:
             except subprocess.TimeoutExpired:
                 server.kill()
                 server.wait()
-        if session:
-            session.cleanup()
 
 
 if __name__ == "__main__":
