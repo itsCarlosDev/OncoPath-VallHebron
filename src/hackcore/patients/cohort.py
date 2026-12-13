@@ -140,6 +140,7 @@ def _summary_metrics(cur, cohort: dict[str, str], activity="act") -> list[dict[s
             FROM {activity} WHERE performed_at IS NOT NULL
           ) GROUP BY nhc
         ) d USING (nhc)
+        ORDER BY p.nhc
         """
     ).fetchall()
     metrics = [
@@ -190,7 +191,7 @@ def _milestone_sql() -> tuple[str, list[Any]]:
           UNION ALL SELECT nhc, performed_at, ? FROM act WHERE starts_with(description, ?)
           UNION ALL SELECT nhc, performed_at, type FROM act WHERE type IN ({types})
           UNION ALL SELECT nhc, performed_at, ? FROM act WHERE type IN ({types})
-        ) WHERE performed_at IS NOT NULL GROUP BY 1, 2
+        ) WHERE performed_at IS NOT NULL GROUP BY 1, 2 ORDER BY 1, 2
     """
     params = [
         MILESTONE_FIRST_VISIT, *FIRST_VISIT, COLONOSCOPY, MILESTONE_TC, TC_PREFIX,
@@ -209,7 +210,7 @@ def _steps(cur, level: str, cohort: dict[str, str], first: dict[str, Any], sizes
         column = "type" if level == "type" else "description"
         rows = cur.execute(
             f"SELECT nhc, {column}, min(performed_at), count(*) FROM act "
-            f"WHERE performed_at IS NOT NULL AND {column} IS NOT NULL GROUP BY 1, 2"
+            f"WHERE performed_at IS NOT NULL AND {column} IS NOT NULL GROUP BY 1, 2 ORDER BY 1, 2"
         ).fetchall()
     times: dict[str, dict[str, list[float]]] = defaultdict(_by_group)
     counts: dict[str, dict[str, list[float]]] = defaultdict(_by_group)
@@ -232,7 +233,9 @@ def _steps(cur, level: str, cohort: dict[str, str], first: dict[str, Any], sizes
         )
 
     threshold = {"type": MIN_STEP_COVERAGE, "activity": ACTIVITY_STEP_COVERAGE}.get(level, 0.0)
-    chosen = sorted((s for s in times if coverage(s) >= threshold), key=coverage, reverse=True)
+    chosen = sorted(
+        (s for s in times if coverage(s) >= threshold), key=lambda s: (-coverage(s), s)
+    )
     if level == "activity":
         chosen = chosen[:MAX_ACTIVITY_STEPS]
     steps = []
@@ -262,7 +265,7 @@ def _steps(cur, level: str, cohort: dict[str, str], first: dict[str, Any], sizes
 
 
 def _staging_steps(staged: dict[str, Selection], level: str):
-    for nhc, case in staged.items():
+    for nhc, case in sorted(staged.items()):
         modalities = defaultdict(list)
         if level == "milestone":
             yield nhc, "Inicio de estadiaje", case.start.at, 1
@@ -299,7 +302,7 @@ def _transitions(
         SELECT nhc, prev, type, count(*) FROM (
           SELECT nhc, type, lag(type) OVER (PARTITION BY nhc ORDER BY performed_at, seq) AS prev
           FROM {activity} WHERE performed_at IS NOT NULL AND type IS NOT NULL
-        ) WHERE prev IS NOT NULL AND prev <> type GROUP BY 1, 2, 3
+        ) WHERE prev IS NOT NULL AND prev <> type GROUP BY 1, 2, 3 ORDER BY 1, 2, 3
         """
     ).fetchall()
     agg: dict[str, dict[tuple[str, str], list[int]]] = {g: defaultdict(lambda: [0, 0]) for g in ALL}
@@ -328,7 +331,7 @@ def _first_steps(
 ) -> dict[str, list[dict[str, Any]]]:
     rows = cur.execute(
         f"SELECT nhc, arg_min(type, (performed_at, seq)) FROM {activity} "
-        "WHERE performed_at IS NOT NULL GROUP BY nhc"
+        "WHERE performed_at IS NOT NULL GROUP BY nhc ORDER BY nhc"
     ).fetchall()
     agg: dict[str, dict[str, int]] = {g: defaultdict(int) for g in ALL}
     for nhc, t in rows:
@@ -397,7 +400,7 @@ def cohort_pathways(
     funnel = {g: {c["key"]: 0 for c in START_CRITERIA} | {"all": 0, "base": 0} for g in ALL}
     members: dict[str, str] = {}
     first: dict[str, Any] = {}
-    for nhc, first_at, *_rest, grp in cur.execute(_GROUP_SQL).fetchall():
+    for nhc, first_at, *_rest, grp in cur.execute(_GROUP_SQL + "ORDER BY nhc").fetchall():
         if is_staging:
             case = candidates.get(nhc)
             population.append(case)
