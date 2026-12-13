@@ -29,6 +29,25 @@ def test_dotenv_opt_out(monkeypatch, tmp_path: Path) -> None:
     assert "HACK_PATIENTS_SOURCE" not in __import__("os").environ
 
 
+def test_previous_imports_are_not_reused_by_default(tmp_path: Path) -> None:
+    session = tmp_path / "session"
+    env = start.environment(tmp_path, fixtures=False, imports=session)
+    assert env["HACK_INGESTION_DIR"] == str(session)
+
+
+def test_every_demo_assignment_can_open_the_patient(monkeypatch) -> None:
+    from hackcore.doctors import assignments
+
+    monkeypatch.setenv("ONCOPATH_DEMO_COHORT", "1")
+    try:
+        module = importlib.reload(assignments)
+        assert {a.doctor_id for a in module._SYNTHETIC} == {"demo-doctor-01"}
+        assert len(module._SYNTHETIC) == 12
+    finally:
+        monkeypatch.delenv("ONCOPATH_DEMO_COHORT")
+        importlib.reload(assignments)
+
+
 def test_spa_fallback_never_shadows_api_or_escapes_dist(monkeypatch) -> None:
     dist = Path(__file__).resolve().parents[1] / "web" / "dist"
     if not (dist / "index.html").is_file():

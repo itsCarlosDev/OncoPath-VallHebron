@@ -36,8 +36,9 @@ uv run --locked python start.py
 ```
 
 Instala las dependencias bloqueadas, compila la interfaz, arranca un único servidor en `127.0.0.1` y abre el navegador.
-Carga una cohorte sintética y determinista de 96 pacientes y 813 prestaciones. Opciones: `--fixtures` (datos mínimos de
-las pruebas), `--port`, `--no-browser`, `--skip-build`. Lo que se guarda queda fuera del repositorio
+Carga una cohorte sintética y determinista de 96 pacientes y 813 prestaciones. Las importaciones desde «Administración de
+datos» duran solo esa sesión (`--keep-imports` las conserva). Otras opciones: `--fixtures` (datos mínimos de las pruebas),
+`--port`, `--no-browser`, `--skip-build`. Lo que se guarda queda fuera del repositorio
 (`%LOCALAPPDATA%/OncoPath-VH`, `~/Library/Application Support/OncoPath-VH` o `~/.local/share/OncoPath-VH`).
 
 Algunos recursos originales (logotipo, mascota Nodi y uno de los modelos 3D) no se distribuyen: ver

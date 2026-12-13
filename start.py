@@ -9,6 +9,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -39,7 +40,7 @@ def storage_root() -> Path:
     return result
 
 
-def environment(store: Path, *, fixtures: bool) -> dict[str, str]:
+def environment(store: Path, *, fixtures: bool, imports: Path | None = None) -> dict[str, str]:
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith(BLOCKED_PREFIXES)}
     env.update(
         {
@@ -48,7 +49,7 @@ def environment(store: Path, *, fixtures: bool) -> dict[str, str]:
             "ONCOPATH_DEMO_COHORT": "0" if fixtures else "1",
             "HACK_MODE": "sample",
             "HACK_PATHWAYS_DIR": str(store / "pathways"),
-            "HACK_INGESTION_DIR": str(store / "ingestion"),
+            "HACK_INGESTION_DIR": str(imports or store / "ingestion"),
             "ANOMALY_DEMO_MODE": "1",
             "ANOMALY_REVIEW_STORE": str(store / "anomaly-review.json"),
             "AI_PROVIDER": "disabled",
@@ -70,6 +71,9 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=0, help="puerto fijo (por defecto, uno libre)")
     parser.add_argument("--fixtures", action="store_true", help="usar los fixtures mínimos en lugar de la cohorte")
     parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument(
+        "--keep-imports", action="store_true", help="conservar las importaciones de Excel/CSV entre arranques"
+    )
     parser.add_argument("--skip-build", action="store_true", help="reutilizar web/dist ya compilado")
     args = parser.parse_args()
 
@@ -83,7 +87,9 @@ def main() -> None:
     store = storage_root()
     for name in ("pathways", "ingestion"):
         (store / name).mkdir(parents=True, exist_ok=True)
-    env = environment(store, fixtures=args.fixtures)
+    # Una importación previa sustituiría a la cohorte sintética: por defecto solo dura esta sesión.
+    session = None if args.keep_imports else tempfile.TemporaryDirectory(prefix="oncopath-imports-")
+    env = environment(store, fixtures=args.fixtures, imports=Path(session.name) if session else None)
 
     print("OncoPath: preparando dependencias bloqueadas…", flush=True)
     sync = [uv, "sync", "--locked", "--inexact"]
@@ -129,6 +135,9 @@ def main() -> None:
                 server.wait(timeout=8)
             except subprocess.TimeoutExpired:
                 server.kill()
+                server.wait()
+        if session:
+            session.cleanup()
 
 
 if __name__ == "__main__":

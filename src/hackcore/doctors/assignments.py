@@ -23,14 +23,15 @@ _SYNTHETIC = (
     ),
 )
 
-# Con la cohorte de demostración (scripts/generate_demo_cohort.py) se asignan sus 96 NHC ficticios.
+# Con la cohorte de demostración (scripts/generate_demo_cohort.py) se asignan NHC ficticios de ella.
 if os.environ.get("ONCOPATH_DEMO_COHORT") == "1":
+    # La API solo atiende a la identidad de demostración «demo-doctor-01»: se le asigna uno de cada ocho.
     _SYNTHETIC = tuple(
         Assignment(
-            f"demo-doctor-{number % 8 + 1:02d}",
+            "demo-doctor-01",
             hashlib.sha256(f"ONCOPATH-SYNTHETIC-DEMO-PATIENT-{number:04d}".encode()).hexdigest().upper(),
         )
-        for number in range(1, 97)
+        for number in range(1, 97, 8)
     )
 
 
