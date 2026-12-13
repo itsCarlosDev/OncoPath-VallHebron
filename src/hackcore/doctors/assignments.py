@@ -25,7 +25,7 @@ _SYNTHETIC = (
 
 # Con la cohorte de demostración (scripts/generate_demo_cohort.py) se asignan NHC ficticios de ella.
 if os.environ.get("ONCOPATH_DEMO_COHORT") == "1":
-    # La API solo atiende a la identidad de demostración «demo-doctor-01»: se le asigna uno de cada ocho.
+    # La API solo atiende a «demo-doctor-01»: se le asigna uno de cada ocho.
     _SYNTHETIC = tuple(
         Assignment(
             "demo-doctor-01",

@@ -442,6 +442,7 @@ if os.environ.get("ONCOPATH_SERVE_WEB") == "1" and (_DIST / "index.html").is_fil
         target = (_DIST / path).resolve()
         if target.is_relative_to(_DIST) and target.is_file():
             return FileResponse(target)
-        if path.startswith(("assets/", "models/", "nody/", "branding/")):
+        local = ("assets/", "models/", "nody/", "branding/")
+        if path.startswith(local):
             raise HTTPException(status_code=404, detail="Recurso local no disponible")
         return FileResponse(_DIST / "index.html")
