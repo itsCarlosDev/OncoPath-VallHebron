@@ -430,7 +430,7 @@ def clinical_anomaly_rule(body: _RuleBody) -> ClinicalAnomalyRule:
         return store.set_rule(ClinicalAnomalyRuleInput(**body.model_dump()))
 
 
-# Frontend compilado servido por el mismo proceso (solo si lo pide el lanzador); la API nunca devuelve index.html.
+# Frontend compilado, solo si lo pide el lanzador; la API nunca devuelve index.html.
 _DIST = FilePath(__file__).resolve().parents[1] / "web" / "dist"
 
 if os.environ.get("ONCOPATH_SERVE_WEB") == "1" and (_DIST / "index.html").is_file():
