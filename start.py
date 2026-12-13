@@ -74,6 +74,10 @@ def switch_import(ingestion: Path, *, keep: bool) -> None:
     draft.replace(rules)
 
 
+def own_origins(port: int) -> str:
+    return f"http://127.0.0.1:{port},http://localhost:{port}"
+
+
 def healthy(url: str) -> bool:
     try:
         with urllib.request.urlopen(url, timeout=5) as response:
@@ -150,6 +154,8 @@ def main() -> None:
             fail(f"El puerto {args.port} está ocupado.")
         port = sock.getsockname()[1]
     url = f"http://127.0.0.1:{port}"
+    # El dictado solo admite orígenes declarados: el del propio servidor en este arranque.
+    env["HACK_STT_EXTRA_ORIGINS"] = own_origins(port)
     server = subprocess.Popen(
         [
             sys.executable,

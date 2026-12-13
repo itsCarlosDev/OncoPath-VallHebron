@@ -83,3 +83,11 @@ def test_spa_fallback_never_shadows_api_or_escapes_dist(monkeypatch) -> None:
     finally:
         monkeypatch.delenv("ONCOPATH_SERVE_WEB")
         importlib.reload(apps.api)
+
+
+def test_dictation_accepts_the_origin_served_by_the_launcher(monkeypatch) -> None:
+    from apps import stt_ws
+
+    monkeypatch.setenv(stt_ws.EXTRA_ORIGINS_ENV, start.own_origins(54321))
+    accepted = stt_ws._extra_origins()
+    assert accepted == {"http://127.0.0.1:54321", "http://localhost:54321"}
