@@ -63,7 +63,7 @@ Algunos recursos originales (logotipo, mascota Nodi y uno de los modelos 3D) no 
 ## Pruebas
 
 ```sh
-uv run --locked --extra api --extra excel --extra docs --extra stt pytest -q
+uv run --locked --extra api --extra excel --extra stt pytest -q
 node --test tests/web/*.test.ts
 ```
 

@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "web"
-EXTRAS = ("api", "excel", "docs", "stt")
+EXTRAS = ("api", "excel", "stt")
 # Variables que podrían apuntar la demostración a datos o servicios ajenos a ella.
 BLOCKED_PREFIXES = ("HACK_", "AI_", "ANOMALY_", "ONCOPATH_", "GEMINI_", "ANTHROPIC_")
 
