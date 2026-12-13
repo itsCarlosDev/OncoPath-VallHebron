@@ -221,7 +221,7 @@ export default function NodyHeroCanvas({ state = 'idle', size, look = 'cursor', 
       className={cn('relative shrink-0', className)}
     >
       {missing ? (
-        <span className="absolute inset-0 grid place-items-center text-sm font-semibold text-primary">IA</span>
+        <span className="absolute inset-0 grid place-items-center rounded-full border bg-card text-sm font-semibold text-primary shadow-sm">IA</span>
       ) : (
         <img ref={posterRef} src={heroPoster(packName)} alt="" decoding="async" draggable={false} onError={() => { setMissing(true); first.current?.() }} className="absolute inset-0 size-full select-none" style={fit || center ? { transformOrigin: '50% 55%', transform: `translateY(${center ? -5 : 0}%) scale(${fit ?? 1})` } : undefined} />
       )}
