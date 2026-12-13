@@ -21,12 +21,13 @@ import { PatientJourneyLabel, PatientJourneyLayer } from './PatientJourneyLayer'
 import { FutureCampusLabel, FutureCampusLayer } from './FutureCampusLayer'
 import { insideTeixonera, TEIXONERA_INFO, TEIXONERA_SITE, teixoneraHeight, teixoneraViewAzimuth } from './futureCampus'
 import type { CameraView } from '../worldbuilder/render/WorldTypes'
+import { HAS_VH2 } from '@/lib/localAssets'
 
 export const CAMPUS_RADIUS = 700
 const MODEL_URL = '/models/vall-hebron/vh2.glb'
 /** `vh2.glb` no se distribuye: sin él (o con `?campus=cad`) se usa el campus generado desde el CAD municipal. */
 const useCadCampus = () =>
-  !(typeof __HAS_VH2__ === 'undefined' || __HAS_VH2__) || new URLSearchParams(window.location.search).get('campus') === 'cad'
+  !HAS_VH2 || new URLSearchParams(window.location.search).get('campus') === 'cad'
 /** Semilado del terreno y de la rejilla de huellas (m): algo más que el radio de edificios conservados. */
 const GROUND_EXTENT = 760
 const GROUND_CELL = 2

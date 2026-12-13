@@ -22,6 +22,7 @@ import { Link, navigate, usePathname } from './router'
 import { findRoute, routes } from './routes'
 import type { AppRoute } from './routes'
 import NotFoundPage from '@/pages/NotFoundPage'
+import { HAS_BRAND } from '@/lib/localAssets'
 
 const COLLAPSE_KEY = 'shell:sidebar-collapsed'
 const APP_NAME = "Vall d'Hebron"
@@ -188,7 +189,7 @@ function ShellInner() {
 
   const Page = redirect ? PageSkeleton : (route?.component ?? NotFoundPage)
   const brandSrc = collapsed ? SYMBOL_SRC : LOGO_SRC
-  const brandFailed = failedBrandSrc === brandSrc
+  const brandFailed = !HAS_BRAND || failedBrandSrc === brandSrc
 
   return (
     // `relative`: los `sr-only` (position: absolute) se contienen y recortan aquí. Sin él escapaban del overflow-hidden,

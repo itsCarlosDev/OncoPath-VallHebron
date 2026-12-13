@@ -10,6 +10,7 @@ import { Link, usePathname } from './router'
 import { routes } from './routes'
 import type { AppRoute } from './routes'
 import { cn } from '@/lib/utils'
+import { HAS_BRAND } from '@/lib/localAssets'
 
 /** Menú de la barra horizontal: elige por `id` entradas del registro de `routes.tsx` (no hay una segunda lista de rutas). */
 const HEADER_NAV_IDS: readonly string[] = ['patients', 'cohort-paths']
@@ -27,7 +28,7 @@ export function AppHeader({ route }: { route: AppRoute | undefined }) {
   const { state } = useSummary()
   const { view } = useDemoView()
   const quickRoutes = routesForView(headerRoutes, view)
-  const [mobileBrandFailed, setMobileBrandFailed] = useState(false)
+  const [mobileBrandFailed, setMobileBrandFailed] = useState(!HAS_BRAND)
   const origin = state.status === 'ready' ? `${state.data.source} · ${state.data.mode}` : null
 
   return (

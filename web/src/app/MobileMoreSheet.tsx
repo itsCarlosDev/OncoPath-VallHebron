@@ -7,6 +7,7 @@ import { secondaryRoutes } from './mobileNav'
 import { Link } from './router'
 import { SidebarProfile } from './SidebarProfile'
 import type { AppRoute } from './routes'
+import { HAS_BRAND } from '@/lib/localAssets'
 
 const ROW =
   'flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-medium outline-none transition-colors motion-reduce:transition-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring'
@@ -30,7 +31,7 @@ type Props = {
 export function MobileMoreSheet({ open, pathname, onOpenChange, onProfileOpenChange, returnFocusRef, visibleRoutes }: Props) {
   const extra = secondaryRoutes(visibleRoutes)
   const close = () => onOpenChange(false)
-  const [logoFailed, setLogoFailed] = useState(false)
+  const [logoFailed, setLogoFailed] = useState(!HAS_BRAND)
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>

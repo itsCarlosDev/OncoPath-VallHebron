@@ -7,6 +7,7 @@ import type { HeroEngine, HeroIntroPhase, HeroPack } from './nodyHero'
 import type { NodyLook } from './nodyLoop'
 import type { NodyState } from './nodyModel'
 import { cn } from '@/lib/utils'
+import { HAS_NODY } from '@/lib/localAssets'
 
 /**
  * NodyHero (T-036): el arte aprobado (variante A) animado en Canvas 2D. Se carga a demanda: este módulo y las ~230 KB de capas WebP
@@ -77,7 +78,7 @@ export default function NodyHeroCanvas({ state = 'idle', size, look = 'cursor', 
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const posterRef = useRef<HTMLImageElement>(null)
   // La ilustración de Nodi no se distribuye (docs/ASSETS.md): sin ella se rotula el botón en vez de dejar una imagen rota.
-  const [missing, setMissing] = useState(false)
+  const [missing, setMissing] = useState(!HAS_NODY)
   const engine = useRef<HeroEngine | null>(null)
   const stateRef = useRef(state)
   stateRef.current = state
@@ -113,6 +114,11 @@ export default function NodyHeroCanvas({ state = 'idle', size, look = 'cursor', 
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
     const skipIntro = intro && (reducedRef.current ?? mq.matches)
     if (skipIntro) introPhase.current?.(4)
+    if (!HAS_NODY) {
+      introPhase.current?.(4)
+      fire()
+      return
+    }
     if (intro && !skipIntro && posterRef.current) posterRef.current.style.visibility = 'hidden' // la entrada empieza vacía: el póster sería un salto
     loadHeroPack(packName)
       .then((layers) => {
