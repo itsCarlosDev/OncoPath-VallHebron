@@ -13,6 +13,7 @@ import time
 import urllib.error
 import urllib.request
 import webbrowser
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -57,23 +58,6 @@ def environment(store: Path, *, fixtures: bool) -> dict[str, str]:
     return env
 
 
-def switch_import(ingestion: Path, *, keep: bool) -> None:
-    """Aparta (o recupera) el CSV activo sin borrar reglas, historial ni ficheros importados."""
-    rules = ingestion / "rules.json"
-    if not rules.is_file():
-        return
-    state = json.loads(rules.read_text("utf-8"))
-    source, target = ("parked_import_id", "active_import_id")
-    if not keep:
-        source, target = target, source
-    if state.get(source) is None or (keep and state.get(target) is not None):
-        return
-    state[target], state[source] = state[source], None
-    draft = rules.with_suffix(".tmp")
-    draft.write_text(json.dumps(state, ensure_ascii=False), "utf-8")
-    draft.replace(rules)
-
-
 def own_origins(port: int) -> str:
     return f"http://127.0.0.1:{port},http://localhost:{port}"
 
@@ -107,6 +91,8 @@ def main() -> None:
         "--skip-build", action="store_true", help="reutilizar web/dist ya compilado"
     )
     args = parser.parse_args()
+    if args.port and args.port < 1024:
+        fail("Usa un puerto igual o superior a 1024.")
 
     uv, node, npm = shutil.which("uv"), shutil.which("node"), shutil.which("npm")
     if not (uv and node and npm):
@@ -120,9 +106,11 @@ def main() -> None:
     store = storage_root()
     for name in ("pathways", "ingestion"):
         (store / name).mkdir(parents=True, exist_ok=True)
-    # Un CSV confirmado sustituye a la cohorte sintética: solo sigue activo con --keep-imports.
-    switch_import(store / "ingestion", keep=args.keep_imports)
     env = environment(store, fixtures=args.fixtures)
+    # Un CSV confirmado sustituye a la cohorte sintética: los de arranques anteriores solo cuentan
+    # con --keep-imports. No se escribe en el almacén, que otra instancia puede estar usando.
+    if not args.keep_imports:
+        env["HACK_INGESTION_ACTIVE_SINCE"] = datetime.now(UTC).isoformat()
 
     print("OncoPath: preparando dependencias bloqueadas…", flush=True)
     sync = [uv, "sync", "--locked", "--inexact"]

@@ -56,20 +56,6 @@ outputs/*
 .DS_Store
 Thumbs.db
 
-# Apps nativas (Capacitor, docs/MOBILE.md): web/ios y web/android SÍ pueden versionarse (traen su propio .gitignore para builds), pero
-# nunca las firmas ni credenciales: claves y certificados de firma, perfiles de aprovisionamiento y configuración de servicios.
-*.jks
-*.keystore
-*.p12
-*.p8
-*.mobileprovision
-*.certSigningRequest
-keystore.properties
-key.properties
-**/android/local.properties
-google-services.json
-GoogleService-Info.plist
-
 # Recursos sin derecho de redistribución: se cargan en local (docs/ASSETS.md) y no se versionan.
 web/public/branding/
 web/public/favicon.svg

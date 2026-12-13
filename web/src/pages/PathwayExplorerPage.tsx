@@ -18,7 +18,7 @@ import PathwayEditorPage from './PathwayEditorPage'
 
 const PATH = '/api/pathway-explorer'
 
-type Load = { status: 'loading' } | { status: 'editor' } | { status: 'ready' } | { status: 'missing'; reason: 'not-configured' | 'invalid' } | { status: 'error'; message: string }
+type Load = { status: 'loading' } | { status: 'editor' } | { status: 'ready' } | { status: 'missing'; reason: 'invalid' } | { status: 'error'; message: string }
 
 export default function PathwayExplorerPage() {
   const [load, setLoad] = useState<Load>({ status: 'loading' })
@@ -31,7 +31,7 @@ export default function PathwayExplorerPage() {
     const probe = () => fetch(src, { method: 'HEAD', signal: controller.signal, cache: 'no-store' })
       .then((response) => {
         if (response.ok) setLoad({ status: 'ready' })
-        else if (response.status === 404) setLoad({ status: 'missing', reason: 'not-configured' })
+        else if (response.status === 404) setLoad({ status: 'editor' })
         else if (response.status === 400) setLoad({ status: 'missing', reason: 'invalid' })
         else setLoad({ status: 'error', message: `El backend respondió ${response.status}.` })
       })
@@ -84,12 +84,8 @@ export default function PathwayExplorerPage() {
       {load.status === 'missing' && (
         <div className="m-4 md:m-6">
           <EmptyState
-            title={load.reason === 'not-configured' ? 'Explorador de vías no configurado' : 'El fichero configurado no es válido'}
-            message={
-              load.reason === 'not-configured'
-                ? 'El explorador contiene datos de pacientes y no se guarda en el repositorio. Copia el HTML a una carpeta privada (fuera de Git o en data/raw), define HACK_PATHWAY_EXPLORER_HTML en .env con su ruta y reinicia el backend.'
-                : 'HACK_PATHWAY_EXPLORER_HTML debe apuntar a un fichero .html no vacío de 5 MB como máximo.'
-            }
+            title="El fichero configurado no es válido"
+            message="HACK_PATHWAY_EXPLORER_HTML debe apuntar a un fichero .html no vacío de 5 MB como máximo."
             action={
               <Button variant="outline" size="sm" onClick={reload}>
                 Comprobar de nuevo

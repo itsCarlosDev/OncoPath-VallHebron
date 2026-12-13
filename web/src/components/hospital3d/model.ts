@@ -152,12 +152,13 @@ function keepFeatures(geometry: BufferGeometry, keep: Set<number>): boolean {
 export function collectFootprints(geometry: BufferGeometry, matrixWorld: Matrix4, out: number[]) {
   const pos = geometry.getAttribute('position')
   const index = geometry.index
-  if (!index) return
+  const count = index?.count ?? pos.count
+  const at = (k: number) => (index ? index.getX(k) : k)
   const a = new Vector3(), b = new Vector3(), c = new Vector3(), ab = new Vector3(), ac = new Vector3()
-  for (let t = 0; t < index.count; t += 3) {
-    a.fromBufferAttribute(pos, index.getX(t)).applyMatrix4(matrixWorld)
-    b.fromBufferAttribute(pos, index.getX(t + 1)).applyMatrix4(matrixWorld)
-    c.fromBufferAttribute(pos, index.getX(t + 2)).applyMatrix4(matrixWorld)
+  for (let t = 0; t < count; t += 3) {
+    a.fromBufferAttribute(pos, at(t)).applyMatrix4(matrixWorld)
+    b.fromBufferAttribute(pos, at(t + 1)).applyMatrix4(matrixWorld)
+    c.fromBufferAttribute(pos, at(t + 2)).applyMatrix4(matrixWorld)
     ab.subVectors(b, a)
     ac.subVectors(c, a)
     const n = ab.cross(ac)

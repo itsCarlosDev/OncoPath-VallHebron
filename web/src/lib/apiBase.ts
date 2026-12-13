@@ -1,4 +1,4 @@
-// Dirección del backend FastAPI según dónde corre el frontend. Ver docs/MOBILE.md.
+// Dirección del backend FastAPI según dónde corre el frontend. Las ramas nativas quedan inertes en la web.
 //
 // · Navegador (desarrollo, build web): rutas relativas `/api/...`, como siempre. El proxy de Vite (o el servidor que sirva el build) las
 //   resuelve; `VITE_API_BASE_URL` se IGNORA aquí para no cambiar el comportamiento actual.
@@ -26,7 +26,7 @@ export function resolveBackend(native: boolean, raw: string | undefined): Backen
   if (text === '') {
     return {
       kind: 'missing',
-      message: 'Esta app no tiene un backend configurado. Compílala con VITE_API_BASE_URL=https://… (ver docs/MOBILE.md).',
+      message: 'Esta app no tiene un backend configurado. Compílala con VITE_API_BASE_URL=https://….',
     }
   }
   let url: URL

@@ -24,7 +24,7 @@ tts = ["piper-tts>=1.8,<1.9"]
 ml = [
     "scikit-learn>=1.9.1,<1.10",
 ]
-# Ingesta documental local (PDF/DOCX/PPTX -> Markdown), ver docs/DOCUMENTS.md. Versión fijada.
+# Ingesta documental local (PDF/DOCX/PPTX -> Markdown). Sin uso en OncoPath: se mantiene para no regenerar uv.lock.
 docs = ["markitdown[pdf,docx,pptx]==0.1.9"]
 # Lectura local de Excel revisado con colores (VH-IMPORT-01); solo se importa al leer un .xlsx.
 excel = ["openpyxl>=3.1,<3.2"]

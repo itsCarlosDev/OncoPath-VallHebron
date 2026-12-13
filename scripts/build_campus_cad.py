@@ -9,6 +9,7 @@ No forma parte de la aplicación: requiere ezdxf y pyproj.
 
 from __future__ import annotations
 
+import glob
 import json
 import math
 import re
@@ -139,8 +140,10 @@ def write_glb(path: Path, positions, ids, indices, buildings) -> None:
         "asset": {
             "version": "2.0",
             "generator": "scripts/build_campus_cad.py",
-            "copyright": "CAD 3D © Ajuntament de Barcelona (CC BY 4.0); "
-            "footprints © OpenStreetMap contributors (ODbL)",
+            "copyright": "CAD 3D © Ajuntament de Barcelona (CC BY 4.0) "
+            "https://creativecommons.org/licenses/by/4.0/ · source: "
+            "https://portaldades.ajuntament.barcelona.cat/mapes/146 · adapted: cropped to "
+            "700 m, reprojected, triangulated · footprints © OpenStreetMap contributors (ODbL)",
         },
         "scene": 0,
         "scenes": [{"nodes": [0]}],
@@ -224,4 +227,7 @@ def main(sheets: list[str]) -> None:
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         raise SystemExit(__doc__)
-    main(sys.argv[1:])
+    found = [path for pattern in sys.argv[1:] for path in sorted(glob.glob(pattern))]
+    if not found:
+        raise SystemExit("Ninguna hoja DXF coincide con los argumentos.")
+    main(found)

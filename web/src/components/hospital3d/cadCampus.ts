@@ -10,7 +10,7 @@ import { collectFootprints, fetchModel, type Landmark, type LoadedModel, type Lo
 import type { BuildingBase } from './terrain'
 
 export const CAD_CAMPUS_URL = '/models/campus-cad/campus.glb'
-export const CAD_CAMPUS_ATTRIBUTION = 'Volúmenes: CAD 3D © Ajuntament de Barcelona (CC BY 4.0)'
+export const CAD_CAMPUS_ATTRIBUTION = 'Volúmenes adaptados del CAD 3D © Ajuntament de Barcelona (CC BY 4.0)'
 
 type Extent = { sx: number; sz: number; n: number; minY: number; maxY: number }
 

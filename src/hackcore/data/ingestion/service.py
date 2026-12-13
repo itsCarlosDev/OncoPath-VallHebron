@@ -40,6 +40,8 @@ from hackcore.data.ingestion.rules import (
 )
 
 WORK_ENV = "HACK_INGESTION_DIR"
+# Si se define (ISO 8601), solo está activa una importación confirmada desde ese instante.
+SINCE_ENV = "HACK_INGESTION_ACTIVE_SINCE"
 MAX_UPLOAD_BYTES = 128 * 1024 * 1024
 DECISIONS = (KEEP, EXCLUDE, REVIEW)
 _SHA = re.compile(r"^[0-9a-f]{16,64}$")
@@ -415,14 +417,23 @@ def confirm_csv(import_id: str, preview_token: str) -> dict[str, Any]:
     return result
 
 
+def _moment(value: str | None) -> datetime:
+    return datetime.fromisoformat(value) if value else datetime.min.replace(tzinfo=UTC)
+
+
 def _active(state: dict) -> tuple[str | None, Path | None]:
+    since = os.environ.get(SINCE_ENV)
     current = state.get("active_import_id")
     if current is not None:
         rec = _in_state(state, current)
+        if since and _moment(rec.confirmed_utc) < _moment(since):
+            return None, None
         path = work_dir() / "views" / rec.view_dir / "data" / "prestaciones_clasificadas.csv"
         if not path.is_file():
             raise IngestionError("Falta la vista de la importación activa.")
         return current, path
+    if since:  # el manifiesto anterior no guarda fecha: cuenta como previo al arranque
+        return None, None
     try:
         data = json.loads((work_dir() / "active_view.json").read_text("utf-8"))
         path = Path(data["path"])
