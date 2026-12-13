@@ -1,4 +1,4 @@
-"""Validación de rutas y archivos de entrada. Solo stdlib: no necesita el extra `docs`.
+"""Validación de rutas y archivos de entrada. Solo biblioteca estándar.
 
 Las rutas se aceptan solo dentro de raíces autorizadas, sin enlaces simbólicos ni junctions en
 ningún componente. Los archivos se validan por extensión y por firma antes de llegar al conversor,
