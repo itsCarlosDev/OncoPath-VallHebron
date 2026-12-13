@@ -15,11 +15,13 @@ pueda revisarla.
 
 ## Capturas
 
-Tomadas de este repositorio con datos sintéticos y sin los recursos que no se distribuyen (ver más abajo).
+Tomadas de un clon limpio de este repositorio, con datos sintéticos y sin los recursos que no se distribuyen (ver más abajo).
 
 ![Explorador de pacientes](docs/screenshots/pacientes.png)
 ![Variantes frecuentes](docs/screenshots/variantes.png)
 ![OncoPath](docs/screenshots/oncopath.png)
+![Editor de vías](docs/screenshots/editor-vias.png)
+![Campus 3D](docs/screenshots/campus-3d.png)
 
 ## Funcionalidades
 
@@ -29,6 +31,7 @@ Tomadas de este repositorio con datos sintéticos y sin los recursos que no se d
 | Variantes frecuentes | Secuencias completas con frecuencia, denominador y tiempos |
 | Colon vs recto | Recorrido medio por localización |
 | OncoPath | Árbol de continuaciones observadas, cuellos de botella y borrador TO-BE editable |
+| Editor de vías | Tablero de continuaciones observadas paso a paso y propuesta TO-BE a partir de la vía elegida |
 | Anomalías y datos | Revisión de alertas; importación de Excel revisado y reglas versionadas |
 | Mapa 2D y campus 3D | Recorrido animado de un paciente y vista de campus futuro (recreación ilustrativa) |
 | Asistente | Preguntas por texto o voz, resueltas con reglas y cálculos locales |
@@ -49,8 +52,9 @@ datos» se conservan; un CSV confirmado sustituye a la cohorte solo hasta el sig
 `--port`, `--no-browser`, `--skip-build`. Lo que se guarda queda fuera del repositorio
 (`%LOCALAPPDATA%/OncoPath-VH`, `~/Library/Application Support/OncoPath-VH` o `~/.local/share/OncoPath-VH`).
 
-Algunos recursos originales (logotipo, mascota Nodi y uno de los modelos 3D) no se distribuyen: ver
-[docs/ASSETS.md](docs/ASSETS.md). Sin ellos la aplicación arranca, pero su aspecto **no** es el que se presentó y **el campus 3D no se muestra**.
+Algunos recursos originales (logotipo, mascota Nodi y el modelo 3D del campus) no se distribuyen: ver
+[docs/ASSETS.md](docs/ASSETS.md). Sin ellos la aplicación funciona, pero su aspecto **no** es exactamente el que se presentó:
+no aparecen el logotipo ni la mascota, y el campus 3D se dibuja con volúmenes generados a partir de datos abiertos.
 
 ## Arquitectura y tecnologías
 
@@ -77,23 +81,30 @@ Según los commits del proyecto original fechados el 27 y 28 de noviembre de 202
   integración de su explorador visual.
 - **Francois0405**: mapa 2D con seguimiento de recorridos, rutas por el campus y ajustes de la vista de desarrollo.
 
-El commit inicial incorporaba una base propia preparada antes del evento; su infraestructura de desarrollo no forma parte
-de este repositorio.
+El commit inicial incorporaba una base propia preparada antes del evento. Parte de ese código se conserva porque el
+producto lo usa (por ejemplo, la estructura de la interfaz, la voz, los avisos y el motor 3D); la infraestructura de
+desarrollo de esa base no forma parte de este repositorio.
 
 ## Limitaciones
 
 - Sin autenticación ni autorización; pensado solo para loopback.
 - Las frecuencias y tiempos describen datos sintéticos; no son resultados clínicos.
-- El campus futuro y las rutas entre edificios son aproximaciones ilustrativas.
-- La pantalla «Editor de vías» muestra un explorador HTML que no se distribuye porque el original contiene datos de
-  pacientes. El editor TO-BE sí está disponible en OncoPath, pestaña «Diseño».
+- El campus futuro y las rutas entre edificios son aproximaciones ilustrativas. La posición de los edificios del campus
+  generado desde CAD puede desviarse varios metros (hasta unos 35 m en el peor punto de referencia medido).
+- El proyecto original podía mostrar además, en «Editor de vías», un explorador HTML que no se distribuye porque contiene
+  datos de pacientes. Sin él, la pantalla muestra el tablero de vías sobre la cohorte sintética.
+- El dictado y la lectura en voz alta se han probado solo en Windows con Chrome.
 - El mapa 2D pide las teselas a proveedores externos (CARTO u OpenFreeMap).
 
 ## Créditos y licencias
 
-**Sin licencia de reutilización: todos los derechos reservados por sus autores.**
+**El código y el material propio del equipo no tienen licencia de reutilización: todos los derechos reservados por sus
+autores.** Los datos y recursos de terceros conservan sus propias licencias:
 
 - Datos cartográficos © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL.
-- Modelo del Hospital General derivado de «Model Tridimensional d'edificacions CAD 3D»,
-  [Ajuntament de Barcelona](https://portaldades.ajuntament.barcelona.cat/mapes/146), CC BY 4.0, convertido y adaptado.
+- Modelos del Hospital General y del campus (`web/public/models/`) derivados de «Model Tridimensional d'edificacions
+  CAD 3D», [Ajuntament de Barcelona](https://portaldades.ajuntament.barcelona.cat/mapes/146),
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adaptaciones: conversión desde DWG, recorte del entorno,
+  alineación con el mapa, eliminación de duplicados, triangulación y asignación de edificios. El modelo del campus
+  usa además contornos de OpenStreetMap (ODbL) para identificar edificios; se regenera con `scripts/build_campus_cad.py`.
 - Vall d'Hebron es una denominación de sus titulares; este repositorio no implica respaldo institucional.
