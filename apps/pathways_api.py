@@ -20,6 +20,7 @@ from hackcore.pathways import (
     validate,
 )
 from hackcore.pathways.asis import observed_asis
+from hackcore.pathways.explorer_page import configured_path
 from hackcore.pathways.observed import observed_sequence, simulate
 from hackcore.pathways.sources import SOURCES, reference_available, reference_graph
 
@@ -108,6 +109,7 @@ def status() -> dict[str, Any]:
         "configured": store.configured(),
         "sources": list(SOURCES),
         "reference_available": reference_available(),
+        "explorer_configured": configured_path() is not None,
     }
 
 

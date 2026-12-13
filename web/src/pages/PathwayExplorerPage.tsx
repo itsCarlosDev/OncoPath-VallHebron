@@ -5,17 +5,20 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { EmptyState, ErrorState } from '@/components/ui/state-panel'
 import { apiUrl, unreachableMessage } from '@/lib/apiBase'
+import { fetchStatus } from '@/lib/pathwaysApi'
+import PathwayEditorPage from './PathwayEditorPage'
 
 /**
  * Explorador visual de vías y diseñador de protocolos (HTML autónomo del equipo).
  * El HTML lleva datos de pacientes reales, así que NO está en el repositorio: el backend lo sirve desde
  * la ruta privada de `HACK_PATHWAY_EXPLORER_HTML` con una política que bloquea cualquier conexión de red.
  * Aquí se incrusta en un iframe aislado (`sandbox` sin `allow-same-origin`): no ve la aplicación ni su almacenamiento.
+ * Sin ese HTML configurado, la ruta muestra el editor de vías del equipo sobre los datos sintéticos.
  */
 
 const PATH = '/api/pathway-explorer'
 
-type Load = { status: 'loading' } | { status: 'ready' } | { status: 'missing'; reason: 'not-configured' | 'invalid' } | { status: 'error'; message: string }
+type Load = { status: 'loading' } | { status: 'editor' } | { status: 'ready' } | { status: 'missing'; reason: 'not-configured' | 'invalid' } | { status: 'error'; message: string }
 
 export default function PathwayExplorerPage() {
   const [load, setLoad] = useState<Load>({ status: 'loading' })
@@ -25,7 +28,7 @@ export default function PathwayExplorerPage() {
   useEffect(() => {
     const controller = new AbortController()
     // HEAD: comprueba que existe sin descargar los datos dos veces (el iframe hace la descarga real).
-    fetch(src, { method: 'HEAD', signal: controller.signal, cache: 'no-store' })
+    const probe = () => fetch(src, { method: 'HEAD', signal: controller.signal, cache: 'no-store' })
       .then((response) => {
         if (response.ok) setLoad({ status: 'ready' })
         else if (response.status === 404) setLoad({ status: 'missing', reason: 'not-configured' })
@@ -35,6 +38,13 @@ export default function PathwayExplorerPage() {
       .catch((error: unknown) => {
         if (!controller.signal.aborted) setLoad({ status: 'error', message: unreachableMessage(error, 'No se pudo conectar con la API.') })
       })
+    fetchStatus()
+      .then((s) => s.explorer_configured === false, () => false)
+      .then((unset) => {
+        if (controller.signal.aborted) return
+        if (unset) setLoad({ status: 'editor' })
+        else void probe()
+      })
     return () => controller.abort()
   }, [src, attempt])
 
@@ -42,6 +52,14 @@ export default function PathwayExplorerPage() {
     setLoad({ status: 'loading' })
     setAttempt((n) => n + 1)
   }, [])
+
+  if (load.status === 'editor') {
+    return (
+      <div className="h-full overflow-y-auto px-4 pt-5 pb-[var(--dock-reserve)] md:px-6">
+        <PathwayEditorPage />
+      </div>
+    )
+  }
 
   return (
     <div className="flex h-full flex-col">

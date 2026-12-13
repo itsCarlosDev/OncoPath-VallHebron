@@ -171,7 +171,7 @@ async function call<T>(path: string, guard: (v: unknown) => v is T, init?: Reque
 }
 
 const json = (body: unknown): RequestInit => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-export type PathwaysStatus = { configured: boolean; sources: string[]; reference_available?: boolean } // ausente = backend anterior
+export type PathwaysStatus = { configured: boolean; sources: string[]; reference_available?: boolean; explorer_configured?: boolean } // ausente = backend anterior
 const isStatus = (v: unknown): v is PathwaysStatus => isRecord(v) && typeof v.configured === 'boolean' && isList(v.sources) && (v.reference_available === undefined || typeof v.reference_available === 'boolean')
 const isReference = (v: unknown): v is { source: string; proposal: Proposal; fingerprint: string } => isRecord(v) && isProposal(v.proposal) && isStr(v.fingerprint)
 const isAsis = (v: unknown): v is Asis => isRecord(v) && v.schema === 'asis-observed.v1' && isList(v.nodes) && typeof v.min_cell === 'number'

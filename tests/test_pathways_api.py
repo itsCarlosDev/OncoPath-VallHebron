@@ -286,3 +286,12 @@ def test_status_never_fails_because_of_the_reference_probe(monkeypatch):
     assert status.status_code == 200
     assert status.json()["configured"] is True and status.json()["reference_available"] is False
     assert client.get(f"{BASE}/drafts").status_code == 200
+
+
+def test_status_reports_whether_the_private_explorer_is_configured(monkeypatch):
+    monkeypatch.setattr("hackcore.config.load_dotenv", lambda *a, **k: None)
+    monkeypatch.setattr("hackcore.pathways.explorer_page.load_dotenv", lambda *a, **k: None)
+    monkeypatch.delenv("HACK_PATHWAY_EXPLORER_HTML", raising=False)
+    assert client.get("/api/pathways/status").json()["explorer_configured"] is False
+    monkeypatch.setenv("HACK_PATHWAY_EXPLORER_HTML", "explorador.html")
+    assert client.get("/api/pathways/status").json()["explorer_configured"] is True
