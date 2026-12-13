@@ -76,6 +76,8 @@ export default function NodyHeroCanvas({ state = 'idle', size, look = 'cursor', 
   const [intro] = useState(introProp)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const posterRef = useRef<HTMLImageElement>(null)
+  // La ilustración de Nodi no se distribuye (docs/ASSETS.md): sin ella se rotula el botón en vez de dejar una imagen rota.
+  const [missing, setMissing] = useState(false)
   const engine = useRef<HeroEngine | null>(null)
   const stateRef = useRef(state)
   stateRef.current = state
@@ -212,7 +214,11 @@ export default function NodyHeroCanvas({ state = 'idle', size, look = 'cursor', 
       style={{ width: size, height: size }}
       className={cn('relative shrink-0', className)}
     >
-      <img ref={posterRef} src={heroPoster(packName)} alt="" decoding="async" draggable={false} onError={() => first.current?.()} className="absolute inset-0 size-full select-none" style={fit || center ? { transformOrigin: '50% 55%', transform: `translateY(${center ? -5 : 0}%) scale(${fit ?? 1})` } : undefined} />
+      {missing ? (
+        <span className="absolute inset-0 grid place-items-center text-sm font-semibold text-primary">IA</span>
+      ) : (
+        <img ref={posterRef} src={heroPoster(packName)} alt="" decoding="async" draggable={false} onError={() => { setMissing(true); first.current?.() }} className="absolute inset-0 size-full select-none" style={fit || center ? { transformOrigin: '50% 55%', transform: `translateY(${center ? -5 : 0}%) scale(${fit ?? 1})` } : undefined} />
+      )}
       <canvas ref={canvasRef} width={Math.round(size * dpr)} height={Math.round(size * dpr)} style={{ opacity: intro ? 1 : 0 }} className="pointer-events-none absolute inset-0 size-full" />
     </div>
   )
