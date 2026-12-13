@@ -1,0 +1,16 @@
+import type { ArchetypeModule } from './contract.ts'
+import { animals } from './animals.ts'
+import { buildings } from './buildings.ts'
+import { human } from './human.ts'
+import { plants } from './plants.ts'
+import { props } from './props.ts'
+
+export { human } from './human.ts'
+export { camel, deer, bird } from './animals.ts'
+export { house, tower, pyramid, shop } from './buildings.ts'
+export { plants } from './plants.ts'
+export { props } from './props.ts'
+export { makeQuadruped } from './quadruped.ts'
+export { contactSheetSvg, planToSvg } from './preview.ts'
+export * from './contract.ts'
+export const allArchetypes: readonly ArchetypeModule[] = [...buildings, human, ...animals, ...props, ...plants]

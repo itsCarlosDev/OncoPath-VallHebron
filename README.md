@@ -1,0 +1,88 @@
+# OncoPath — recorridos de pacientes con cáncer colorrectal
+
+Proyecto del equipo para **VallHebron GenAI Hack 2026**. Aplicación web local para entender cómo recorren el hospital
+los pacientes con cáncer de colon y recto: qué pruebas se suceden, cuánto se tarda, dónde se acumulan las esperas y
+cómo se compara lo observado con la vía de referencia.
+
+> **No es un producto sanitario.** No tiene autenticación ni validación clínica y funciona **solo con datos sintéticos**.
+> No introduzcas datos de pacientes reales.
+
+## El problema
+
+El recorrido diagnóstico y terapéutico de un paciente oncológico queda repartido en registros de prestaciones que no
+muestran el proceso. La aplicación reconstruye esa secuencia por paciente y por cohorte para que un equipo clínico
+pueda revisarla.
+
+## Funcionalidades
+
+| Área | Qué hace |
+| --- | --- |
+| Pacientes y ficha | Explorador de la cohorte, recorrido cronológico y vía de referencia |
+| Variantes frecuentes | Secuencias completas con frecuencia, denominador y tiempos |
+| Colon vs recto | Recorrido medio por localización |
+| OncoPath | Árbol de continuaciones observadas, cuellos de botella y borrador TO-BE editable |
+| Anomalías y datos | Revisión de alertas; importación de Excel revisado y reglas versionadas |
+| Mapa 2D y campus 3D | Recorrido animado de un paciente y vista de campus futuro (recreación ilustrativa) |
+| Asistente | Preguntas por texto o voz, resueltas con reglas y cálculos locales |
+
+El selector de perfil (Jefe de servicio, Médico, Desarrollador) cambia la navegación; **no es control de acceso**.
+
+## Arranque
+
+Requisitos: `uv`, Node.js 24 con npm y conexión la primera vez.
+
+```sh
+uv run --locked python start.py
+```
+
+Instala las dependencias bloqueadas, compila la interfaz, arranca un único servidor en `127.0.0.1` y abre el navegador.
+Carga una cohorte sintética y determinista de 96 pacientes y 813 prestaciones. Opciones: `--fixtures` (datos mínimos de
+las pruebas), `--port`, `--no-browser`, `--skip-build`. Lo que se guarda queda fuera del repositorio
+(`%LOCALAPPDATA%/OncoPath-VH`, `~/Library/Application Support/OncoPath-VH` o `~/.local/share/OncoPath-VH`).
+
+Algunos recursos originales (logotipo, mascota Nodi y uno de los modelos 3D) no se distribuyen: ver
+[docs/ASSETS.md](docs/ASSETS.md). Sin ellos la aplicación arranca, pero su aspecto **no** es el que se presentó.
+
+## Arquitectura y tecnologías
+
+- `web/`: React 19, TypeScript, Vite, Tailwind CSS, MapLibre GL, Three.js con react-three-fiber y Recharts.
+- `apps/`: adaptadores FastAPI finos. `src/hackcore/`: dominio en Python 3.12 (DuckDB, pandas).
+- Contratos espejados entre `src/hackcore/contracts.py` y `web/src/lib/contracts.ts`.
+- Voz opcional en local (Whisper mediante `pywhispercpp`); el modelo no se descarga solo.
+
+## Pruebas
+
+```sh
+uv run --locked --extra api --extra excel --extra docs --extra stt pytest -q
+node --test tests/web/*.test.ts
+```
+
+## Equipo y contribuciones
+
+Según el historial de Git del proyecto original:
+
+- **Carlos Morales Artés** (`itsCarlosDev`): autor de la mayoría de los commits.
+- **RubenCamus**: primer visor 3D del mapa, mejoras de la vista de pacientes del perfil médico, tablero del editor de
+  vías e integración de su explorador visual.
+- **Francois0405**: mapa 2D con seguimiento de recorridos, rutas por el campus y ajustes de la vista de desarrollo.
+
+El equipo partió de una base propia preparada antes del evento; la infraestructura de desarrollo de esa base no forma
+parte de este repositorio.
+
+## Limitaciones
+
+- Sin autenticación ni autorización; pensado solo para loopback.
+- Las frecuencias y tiempos describen datos sintéticos; no son resultados clínicos.
+- El campus futuro y las rutas entre edificios son aproximaciones ilustrativas.
+- La pantalla «Editor de vías» muestra un explorador HTML que no se distribuye porque el original contiene datos de
+  pacientes. El editor TO-BE sí está disponible en OncoPath, pestaña «Diseño».
+- El mapa 2D pide las teselas a proveedores externos (CARTO u OpenFreeMap).
+
+## Créditos y licencias
+
+**Sin licencia de reutilización: todos los derechos reservados por sus autores.**
+
+- Datos cartográficos © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL.
+- Modelo del Hospital General derivado de «Model Tridimensional d'edificacions CAD 3D»,
+  [Ajuntament de Barcelona](https://portaldades.ajuntament.barcelona.cat/mapes/146), CC BY 4.0, convertido y adaptado.
+- Vall d'Hebron es una denominación de sus titulares; este repositorio no implica respaldo institucional.

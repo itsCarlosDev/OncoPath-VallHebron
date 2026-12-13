@@ -1,0 +1,8 @@
+NHC;NUM_PRESTACIO;DESCR_PRESTACIO;DESCR_UT_GESTORA;DESCR_SERVEI_SOLICITANT
+SYN-1;N1;Colonoscopia;Gestora A;Servei X
+SYN-2;N2;Colonoscopia;Gestora A;Servei X
+SYN-3;N3;Taxi sanitari;Gestora B;Servei Y
+SYN-4;N4;Analitica;Gestora A;Servei X
+SYN-5;N5;Analitica;Gestora A;Servei X
+SYN-6;N6;Prestacio nova;Gestora Z;Servei W
+SYN-7;N7;;Gestora A;Servei X

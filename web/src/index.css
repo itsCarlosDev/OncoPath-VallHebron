@@ -1,0 +1,586 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/geist";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: var(--font-sans);
+    /* macOS: San Francisco (del sistema, no se distribuye). Windows/Linux: Geist, y system-ui como último recurso. */
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Geist Variable', system-ui, sans-serif;
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-warning: var(--warning);
+    --color-warning-border: var(--warning-border);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-primary-strong: var(--primary-strong);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+    /* Tema claro único de Crowdflow. Mismos fondos que el loader: index.html, BootSequence y BootPreview.
+       Contrastes (WCAG AA): --foreground y --muted-foreground >= 7:1 sobre blanco; --primary >= 5:1 como texto sobre blanco. */
+    --liquid-bg-0: #ffffff;
+    --liquid-bg-1: #f4f7fb;
+    --liquid-bg-2: #e9eff7;
+    --liquid-gradient: radial-gradient(ellipse 80% 70% at 50% 0%, var(--liquid-bg-0) 0%, var(--liquid-bg-1) 55%, var(--liquid-bg-2) 100%);
+    color-scheme: light;
+    --background: var(--liquid-bg-1);
+    --foreground: #0f172a;
+    --card: #ffffff;
+    --card-foreground: #0f172a;
+    --popover: #ffffff;
+    --popover-foreground: #0f172a;
+    --primary: #004eb3;
+    --primary-foreground: #ffffff;
+    --primary-strong: #003b83;
+    --secondary: #e8eef6;
+    --secondary-foreground: #0f172a;
+    --muted: #eef2f7;
+    --muted-foreground: #475569;
+    --accent: #e8f0fc;
+    --accent-foreground: #0f172a;
+    --destructive: #b91c1c;
+    --warning: #92400e; /* texto de aviso (ámbar 800): 7:1 sobre blanco */
+    --warning-border: rgb(180 83 9 / 0.4);
+    --border: rgb(15 23 42 / 0.12);
+    --input: rgb(15 23 42 / 0.5); /* borde de campos: >= 3:1 sobre blanco y sobre --background (tests/web/contrast.test.ts) */
+    --ring: #004eb3;
+    --chart-1: #0e7490;
+    --chart-2: #6d28d9;
+    --chart-3: #b45309;
+    --chart-4: #be123c;
+    --chart-5: #047857;
+    --radius: 0.625rem;
+    --sidebar: #ffffff;
+    --sidebar-foreground: #0f172a;
+    --sidebar-primary: #004eb3;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #e8f0fc;
+    --sidebar-accent-foreground: #0f172a;
+    --sidebar-border: rgb(15 23 42 / 0.12);
+    --sidebar-ring: #004eb3;
+}
+
+/* Arranque de marca (`BrandIntro` en App.tsx): capa sobre el shell real, ya montado debajo. Tiempos sobre 1,3 s:
+   texto fuera 200→380 ms · símbolo al centro y x1,3 en 420→820 ms · símbolo fuera 830→1150 ms · fondo fuera 960→1220 ms.
+   En el viewBox 194x52 el símbolo está centrado en x=33,05 (17,04 %); llevarlo al centro (x=97) es desplazarlo un 32,96 %.
+   Solo `transform` y `opacity` sobre cajas HTML/<svg> raíz, para que el arranque de la app no entrecorte la animación. */
+.brand-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  animation: brand-intro-clock 1.3s linear both;
+}
+.brand-intro__backdrop {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  animation: brand-intro-backdrop 1.3s linear both;
+}
+.brand-intro__mark {
+  position: relative;
+  width: min(22.75rem, 72vw);
+  aspect-ratio: 194 / 52;
+}
+.brand-intro__mark > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible; /* el símbolo ampliado sobresale del viewBox */
+}
+.brand-intro__text {
+  animation: brand-intro-text 1.3s linear both;
+}
+.brand-intro__symbol {
+  transform-origin: 17.04% 50%;
+  animation: brand-intro-symbol 1.3s linear both;
+  will-change: transform, opacity;
+}
+@keyframes brand-intro-clock {
+  from, to { visibility: visible; }
+}
+@keyframes brand-intro-text {
+  0%, 15.4% { opacity: 1; }
+  29.2%, 100% { opacity: 0; }
+}
+@keyframes brand-intro-symbol {
+  0%, 32.3% { transform: translateX(0) scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
+  63%, 64% { transform: translateX(32.96%) scale(1.3); opacity: 1; }
+  88.5%, 100% { transform: translateX(32.96%) scale(1.35); opacity: 0; }
+}
+@keyframes brand-intro-backdrop {
+  0%, 73.8% { opacity: 1; }
+  94%, 100% { opacity: 0; }
+}
+/* Movimiento reducido: logotipo quieto y un fundido breve. */
+@media (prefers-reduced-motion: reduce) {
+  .brand-intro {
+    animation: brand-intro-reduced 120ms ease-out both;
+  }
+  .brand-intro__backdrop,
+  .brand-intro__text,
+  .brand-intro__symbol {
+    animation: none;
+    will-change: auto;
+  }
+}
+@keyframes brand-intro-reduced {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* Áreas seguras (notch, barra de gestos). Una sola definición para todo el código. `env()` lo rellena Safari/WKWebView (con
+   `viewport-fit=cover`, ver index.html) y los WebView de Android recientes; en la app Capacitor de Android, con WebView antiguo,
+   el plugin SystemBars inyecta `--safe-area-inset-*`. El `max()` usa la fuente que dé un valor; en escritorio vale 0. */
+:root {
+  --safe-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  --safe-right: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
+  --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  --safe-left: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    background-image: var(--liquid-gradient);
+    background-attachment: fixed;
+    min-height: 100vh;
+    }
+  html {
+    @apply font-sans;
+    }
+}
+
+@keyframes skeleton-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--foreground) 8%, transparent),
+    transparent
+  );
+  animation: skeleton-shimmer 1.35s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer::after {
+    animation: none;
+    transform: none;
+    opacity: 0.35;
+  }
+}
+
+/* Boot loader (Liquid Intelligence) y prototipos */
+.boot2-root { position: absolute; inset: 0; overflow: hidden; }
+.boot2-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgb(15 23 42 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(15 23 42 / 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask: radial-gradient(ellipse 75% 65% at 50% 48%, #000 20%, transparent 100%);
+}
+.boot2-grid-dots {
+  background-image: radial-gradient(rgb(15 23 42 / 0.16) 1px, transparent 1.2px);
+  background-size: 28px 28px;
+}
+.boot2-hairline {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(8 145 178 / 0.6), rgb(109 40 217 / 0.4), transparent);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  animation: boot2-slide 3.2s ease-in-out infinite;
+  opacity: 0.6;
+}
+.boot2-tick {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #0891b2;
+  box-shadow: 0 0 8px rgb(8 145 178 / 0.45);
+  animation: boot2-blink 1.8s ease-in-out infinite;
+}
+.boot2-caption { animation: boot2-in 0.5s ease-out both; }
+@keyframes boot2-slide { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+@keyframes boot2-blink { 50% { opacity: 0.3; } }
+@keyframes boot2-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .boot2-hairline { animation: none; background-position: 50% 0; }
+  .boot2-tick, .boot2-caption { animation: none; }
+}
+
+/* AI Dock: tres puntos de escucha (sustituyen al orbe mientras hay voz). `--amp` (0..1) lo fija el nivel real del micrófono. */
+.dock-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--dot, #0891b2);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--dot, #0891b2) 70%, transparent);
+  transform-origin: center;
+  animation: dock-dot 1.15s ease-in-out infinite;
+}
+.dock-dot:nth-child(2) { animation-delay: 0.16s; }
+.dock-dot:nth-child(3) { animation-delay: 0.32s; }
+@keyframes dock-dot {
+  0%, 100% { transform: scale(0.62); opacity: 0.5; }
+  38% { transform: scale(calc(0.95 + 0.65 * var(--amp, 0.3))); opacity: 1; }
+}
+/* Ocultos (sin voz que mostrar): sin animación en marcha. */
+.dock-dots[data-visible='false'] .dock-dot { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .dock-dot { animation: none; transform: scale(0.95); opacity: 0.9; }
+}
+
+/* Barra de desplazamiento fina y discreta, solo para el texto completo bajo demanda. */
+.dock-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(14 116 144 / 0.4) transparent;
+}
+
+/* Texto en curso recortado por arriba (se ven las últimas líneas): fundido para sugerir que continúa. */
+.dock-fade-top {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 1.15em);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 1.15em);
+}
+
+/* Entrada escalonada de filas (DataTable): fade + 8 px, 240 ms, 65 ms entre filas (`--i`). Solo al montar la fila. */
+@keyframes row-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.row-reveal {
+  animation: row-reveal 240ms ease-out both;
+  animation-delay: calc(var(--i, 0) * 65ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row-reveal {
+    animation: none;
+  }
+}
+
+/* Mapa: atribución discreta (sigue visible y con enlaces) y tarjeta de marcador, en la estética del shell. */
+[data-geo-theme='dark'] .maplibregl-ctrl.maplibregl-ctrl-attrib {
+  background: rgb(15 23 42 / 0.78);
+  color: #cbd5e1;
+  border-radius: 0.375rem;
+  font-size: 10px;
+}
+[data-geo-theme='dark'] .maplibregl-ctrl-attrib a {
+  color: #e2e8f0;
+}
+[data-geo-theme='light'] .maplibregl-ctrl.maplibregl-ctrl-attrib {
+  background: rgb(255 255 255 / 0.85);
+  color: #334155;
+  border-radius: 0.375rem;
+  font-size: 10px;
+}
+[data-geo-theme='light'] .maplibregl-ctrl-attrib a {
+  color: #0f172a;
+}
+.maplibregl-popup.geo-popup .maplibregl-popup-content {
+  background: rgb(255 255 255 / 0.97);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  box-shadow: 0 10px 30px -10px rgb(15 23 42 / 0.28);
+}
+.maplibregl-popup.geo-popup .maplibregl-popup-tip {
+  border-top-color: rgb(255 255 255 / 0.97);
+  border-bottom-color: rgb(255 255 255 / 0.97);
+}
+
+/* Marcadores del mapa: aparición con pequeña expansión y fundido luminoso (retraso por marcador desde `useGeoReveal`). */
+@keyframes geo-marker-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+    filter: brightness(2.2);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: none;
+  }
+}
+.geo-marker-reveal {
+  animation: geo-marker-pop 350ms ease-out backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .geo-marker-reveal {
+    animation: none;
+  }
+}
+
+/* AI Dock minimizado: estado BASE (lo que queda al terminar la transición de `useDockMorph`). Durante la transición lo
+   sobrescriben las animaciones (fill: both). */
+[data-ai-dock][data-minimized='true'] [data-dock-fade],
+[data-ai-dock][data-minimized='true'] [data-dock-bg] {
+  opacity: 0;
+}
+
+/* Superficie glass para overlays (menús, desplegables, popovers): translúcida con el fondo desenfocado, estética de macOS
+   adaptada al tema claro. Aplicar SOLO al panel que flota (no a tarjetas ni al fondo de la app): `className="glass-popover"`.
+   El texto y los iconos NO se desenfocan ni se aclaran (no hay `opacity`/`filter` en el contenedor). La opacidad está elegida
+   para que el texto de la paleta (incluido el tono atenuado) cumpla WCAG AA incluso sobre un fondo blanco: ver
+   `tests/web/glass.test.ts`, que lee estas variables. */
+:root {
+  --glass-bg: 255 255 255; /* = --liquid-bg-0, como triplete rgb */
+  --glass-alpha: 0.94;
+  --glass-blur: 16px;
+}
+
+.glass-popover {
+  background-color: rgb(var(--glass-bg) / var(--glass-alpha));
+  background-image: linear-gradient(180deg, rgb(14 116 144 / 0.04), rgb(14 116 144 / 0) 45%); /* matiz de marca sutil */
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  border: 1px solid rgb(15 23 42 / 0.14);
+  box-shadow:
+    0 12px 32px -14px rgb(15 23 42 / 0.24),
+    0 1px 4px rgb(15 23 42 / 0.08),
+    inset 0 1px 0 rgb(255 255 255 / 0.8);
+  color: var(--popover-foreground);
+}
+
+/* Sin `backdrop-filter` (navegadores antiguos o desactivado) o con «reducir transparencia»: superficie opaca, mismo aspecto. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-popover {
+    background-color: rgb(var(--glass-bg));
+    background-image: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-popover {
+    background-color: rgb(var(--glass-bg));
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+
+/* Superficie del AI Dock (T-030): se identifica de inmediato como una capa independiente sobre tablas, gráficos y mapas. Blanca, algo
+   más claro que el fondo de la app (para que no se confunda con él), 96 % opaco, borde fino y luminoso, brillo superior y sombra
+   exterior marcada. El desenfoque va SOLO en esta capa (nunca `opacity`/`filter` en el contenedor: el texto queda nítido).
+   Se aplica al fondo del panel, al editor, a la respuesta, al menú de idioma y a la barra/orbe minimizados. Sin soporte de
+   `backdrop-filter` o con «reducir transparencia» es opaca y sin desenfoque (mismo aspecto, sin degradar la legibilidad). */
+:root {
+  --ai-surface-bg: 255 255 255;
+}
+@layer components {
+  .ai-surface {
+    background-color: rgb(var(--ai-surface-bg) / 0.96);
+    background-image: linear-gradient(180deg, rgb(14 116 144 / 0.05), rgb(14 116 144 / 0) 55%);
+    border: 1px solid rgb(14 116 144 / 0.28);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      0 0 0 1px rgb(15 23 42 / 0.04),
+      0 -8px 30px -10px rgb(15 23 42 / 0.16),
+      0 20px 48px -14px rgb(15 23 42 / 0.3);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+  }
+  .ai-surface--live {
+    border-color: rgb(8 145 178 / 0.65);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      0 0 0 1px rgb(15 23 42 / 0.04),
+      0 -8px 30px -10px rgb(15 23 42 / 0.16),
+      0 0 48px -12px rgb(8 145 178 / 0.4);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .ai-surface {
+      background-color: rgb(var(--ai-surface-bg));
+      background-image: none;
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .ai-surface {
+      background-color: rgb(var(--ai-surface-bg));
+      background-image: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}
+
+/* Scroll-driven reveal (Showcase): solo transform/opacity; sin soporte o con movimiento reducido el contenido es estático. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-reveal {
+      animation: scroll-reveal-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+@keyframes scroll-reveal-in {
+  from { opacity: 0.25; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---- Espacio inferior en móvil (< md): barra de navegación flotante + AI Dock --------------------------------------------------
+   ÚNICA fuente del espacio inferior. `MobileBottomNav` se coloca con estas variables y el AI Dock (orbe, panel, coachmark y
+   `--dock-reserve-live`) y el contenido (`--dock-reserve` en AppShell) las leen: no hay otro cálculo del margen inferior.
+   `--bottom-nav-space` = alto de la barra + su margen inferior (o área segura) + un hueco; en escritorio vale 0.
+   `--dock-bottom` = distancia del borde inferior a la que se apoya el dock: normalmente el margen de siempre, y sobre la barra
+   cuando ésta es visible. Si el asistente se expande (`data-dock-expanded`, lo publica AiDock) la barra se oculta y el dock vuelve
+   a apoyarse en el borde. */
+:root {
+  --bottom-nav-h: 4.125rem; /* alto REAL de la barra: 3.5rem de botones + 2 x 0.25rem de padding + 2 x 1px de borde (medido en navegador) */
+  --bottom-nav-offset: max(0.5rem, var(--safe-bottom));
+  --bottom-nav-space: 0px;
+  --dock-bottom: max(0.75rem, var(--safe-bottom));
+}
+@media (min-width: 640px) {
+  :root {
+    --dock-bottom: max(1rem, var(--safe-bottom));
+  }
+}
+@media (max-width: 767.98px) {
+  :root {
+    --bottom-nav-space: calc(var(--bottom-nav-h) + var(--bottom-nav-offset) + 0.5rem);
+    --dock-bottom: var(--bottom-nav-space);
+  }
+  :root[data-dock-expanded] {
+    --bottom-nav-space: 0px;
+    --dock-bottom: max(0.75rem, var(--safe-bottom));
+  }
+}
+
+/* Superficie «liquid glass» discreta (barra inferior): blanco translúcido, desenfoque del fondo, borde y sombra suaves. Sin filtros
+   SVG ni animación permanente. Opacidad elegida para que el texto slate-700 de la barra cumpla WCAG AA incluso sobre negro
+   (tests/web/mobileNav.test.ts lee `--liquid-nav-alpha`). Fallback opaco sin `backdrop-filter` o con «reducir transparencia». */
+:root {
+  --liquid-nav-alpha: 0.82;
+}
+.liquid-glass {
+  background-color: rgb(255 255 255 / var(--liquid-nav-alpha));
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 60%);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+  border: 1px solid rgb(255 255 255 / 0.7);
+  box-shadow:
+    0 6px 18px -8px rgb(15 23 42 / 0.2),
+    0 0 0 1px rgb(15 23 42 / 0.06);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .liquid-glass {
+    background-color: #ffffff;
+    background-image: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .liquid-glass {
+    background-color: #ffffff;
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+.mobile-bottom-nav {
+  position: fixed;
+  z-index: 30;
+  bottom: var(--bottom-nav-offset);
+  left: max(0.75rem, var(--safe-left));
+  right: max(0.75rem, var(--safe-right));
+  max-width: 26rem;
+  margin-inline: auto;
+  border-radius: 9999px;
+  transition:
+    transform 220ms ease-out,
+    opacity 180ms ease-out,
+    visibility 0s linear 0s;
+}
+/* El asistente ocupa esa zona (barra, editor, respuesta…): la barra se aparta y sale del árbol de accesibilidad y del foco. */
+:root[data-dock-expanded] .mobile-bottom-nav {
+  transform: translateY(calc(100% + 1.5rem));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform 220ms ease-out,
+    opacity 180ms ease-out,
+    visibility 0s linear 220ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-bottom-nav,
+  :root[data-dock-expanded] .mobile-bottom-nav {
+    transition: none;
+  }
+}

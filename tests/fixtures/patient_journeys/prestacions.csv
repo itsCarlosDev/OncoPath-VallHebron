@@ -1,0 +1,21 @@
+NHC;EPISODI;NUM_PRESTACIO;DATA_HORA_ORDRE_CLINICA;DATA_HORA_PRESTACIO;TIPUS_PRESTACIO;CODI_PRESTACIO;DESCR_PRESTACIO;ESTAT_PRESTACIO;CODI_UT_GESTORA;DESCR_UT_GESTORA;CODI_UT_SOLICITANT;DESCR_UT_SOLICITANT;CODI_SERVEI_SOLICITANT;DESCR_SERVEI_SOLICITANT;TIPUS_PLAN_MONOGRAFIC;DIAG_ONCOLOGIC_EPISODI;DIAG_ONCOLOGIC_ORDRE_CLINICA;REALITZADOR_PRESTACIO;AGENDA
+SYN-P001;EP-A;N001;2025-01-05 09:00:00.000;2025-01-10 10:00:00.000;ADMINIST.;V1;Primera visita;Informada;U1;Gestora sintetica;U2;Solicitant sintetic;S1;Servei sintetic;GENERAL;Dx sintetic;;Prof A;AG1
+SYN-P001;EP-A;N002;2025-01-10 10:30:00.000;2025-01-12 08:30:00.000;PROVES;C1;Colonoscòpia;Conclosa;U1;Gestora sintetica;U2;Solicitant sintetic;S1;Servei sintetic;GENERAL;Dx sintetic;;Prof A;AG1
+SYN-P001;EP-A;N003;;2025-01-15 11:00:00.000;RADIOLOG.;R1;TC d'abdomen amb contrast;Informada;U1;Gestora sintetica;U2;Solicitant sintetic;S1;Servei sintetic;GENERAL;Dx sintetic;;Prof A;AG1
+SYN-P001;EP-A;N004;;2025-01-15 11:00:00.000;RADIOLOG.;R2;TC de tòrax amb contrast;Informada;U1;Gestora sintetica;U2;Solicitant sintetic;S1;Servei sintetic;GENERAL;Dx sintetic;;Prof A;AG1
+SYN-P001;EP-A;N005;;2025-02-01 09:00:00.000;RADIOLOG.;R1;TC d'abdomen amb contrast;Informada;U1;Gestora sintetica;U2;Solicitant sintetic;S1;Servei sintetic;GENERAL;Dx sintetic;;Prof A;AG1
+SYN-P001;EP-A;N006;;2025-02-01 09:00:00.000;RADIOLOG.;R1;TC d'abdomen amb contrast;Informada;U1;Gestora sintetica;U2;Solicitant sintetic;S1;Servei sintetic;GENERAL;Dx sintetic;;Prof A;AG1
+SYN-P001;EP-B;N007;2025-06-01 12:00:00.000;2025-05-30 08:00:00.000;TENOINV;Q1;Quimioteràpia 3h;Conclosa;U1;Gestora sintetica;U2;Solicitant sintetic;S1;Servei sintetic;GENERAL;Dx sintetic;;Prof A;AG1
+SYN-P001;EP-B;N008;;2025-06-02 09:00:00.000;TAP;T1;HE (HEMATOXILINA-EOSINA);Informada;U1;Gestora sintetica;U2;Solicitant sintetic;S1;Servei sintetic;GENERAL;Dx sintetic;;Prof A;AG1
+SYN-P001;EP-B;N009;;2025-06-10 09:30:00.000;ADMINIST.;V2;Visita successiva;Informada;U1;Gestora sintetica;U2;Solicitant sintetic;S1;Servei sintetic;GENERAL;Dx sintetic;;Prof A;AG1
+SYN-P001;EP-B;N010;;2025-06-11 09:30:00.000;TENOINV;S1;Sedació Endovenosa;Informada;U1;Gestora sintetica;U2;Solicitant sintetic;S1;Servei sintetic;GENERAL;Dx sintetic;;Prof A;AG1
+SYN-P002;EP-C;N011;;2025-03-01 08:00:00.000;ADMINIST.;V1;Primera visita;Informada;U1;Gestora sintetica;U2;Solicitant sintetic;S1;Servei sintetic;GENERAL;Dx sintetic;;Prof A;AG1
+SYN-P003;EP-E;N012;;2025-03-04;ADMINIST.;V2;Visita successiva;Informada;U1;Gestora sintetica;U2;Solicitant sintetic;S1;Servei sintetic;GENERAL;Dx sintetic;;Prof A;AG1
+SYN-P003;EP-E;N013;;2025-03-04 14:00:00.000;RADIOLOG.;R2;TC de tòrax amb contrast;Informada;U1;Gestora sintetica;U2;Solicitant sintetic;S1;Servei sintetic;GENERAL;Dx sintetic;;Prof A;AG1
+SYN-P003;EP-E;N014;;;RADIOLOG.;R2;TC de tòrax amb contrast;Informada;U1;Gestora sintetica;U2;Solicitant sintetic;S1;Servei sintetic;GENERAL;Dx sintetic;;Prof A;AG1
+SYN-P003;EP-E;N015;;04/03/2025;PROVES;C1;Colonoscòpia;Informada;U1;Gestora sintetica;U2;Solicitant sintetic;S1;Servei sintetic;GENERAL;Dx sintetic;;Prof A;AG1
+SYN-P004;EP-D;N016;;2025-04-01 10:00:00.000;ADMINIST.;V1;Primera visita;Informada;U1;Gestora sintetica;U2;Solicitant sintetic;S1;Servei sintetic;GENERAL;Dx sintetic;;Prof A;AG1
+SYN-P004;EP-F;N017;;2025-04-20 10:00:00.000;PROVES;C1;Colonoscòpia;Conclosa;U1;Gestora sintetica;U2;Solicitant sintetic;S1;Servei sintetic;GENERAL;Dx sintetic;;Prof A;AG1
+SYN-P005;EP-AMB;N018;;2025-07-01 10:00:00.000;ADMINIST.;V1;Primera visita;Informada;U1;Gestora sintetica;U2;Solicitant sintetic;S1;Servei sintetic;GENERAL;Dx sintetic;;Prof A;AG1
+SYN-P006;EP-G;N019;;2025-08-01 10:00:00.000;RADIOLOG.;R1;TC d'abdomen amb contrast;Informada;U1;Gestora sintetica;U2;Solicitant sintetic;S1;Servei sintetic;GENERAL;Dx sintetic;;Prof A;AG1
+SYN-P006;EP-G;N020;;2025-08-10 10:00:00.000;PROVES;C1;Colonoscòpia;Conclosa;U1;Gestora sintetica;U2;Solicitant sintetic;S1;Servei sintetic;GENERAL;Dx sintetic;;Prof A;AG1

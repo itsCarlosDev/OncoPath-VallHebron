@@ -1,0 +1,31 @@
+NHC;EPISODI;NUM_PRESTACIO;DATA_HORA_ORDRE_CLINICA;DATA_HORA_PRESTACIO;TIPUS_PRESTACIO;CODI_PRESTACIO;DESCR_PRESTACIO;ESTAT_PRESTACIO;DESCR_SERVEI_SOLICITANT;DIAG_ONCOLOGIC_EPISODI
+0001;E0001;N001;;2025-01-01 09:00:00.000;ADMINIST.;C1;Visita;Informada;Servei sintetic;C18.7: Neoplasia colon
+0001;E0001;N002;;2025-01-03 09:00:00.000;PROVES;C2;Colonoscopia;Informada;Servei sintetic;C18.7: Neoplasia colon
+0001;E0001;N003;;2025-01-04 09:00:00.000;LABORATOR;C3;Analitica;Informada;Servei sintetic;C18.7: Neoplasia colon
+0002;E0002;N004;;2025-01-01 09:00:00.000;ADMINIST.;C4;Visita;Informada;Servei sintetic;C18.7: Neoplasia colon
+0002;E0002;N005;;2025-01-05 09:00:00.000;PROVES;C5;Colonoscopia;Informada;Servei sintetic;C18.7: Neoplasia colon
+0002;E0002;N006;;2025-01-06 09:00:00.000;LABORATOR;C6;Analitica;Informada;Servei sintetic;C18.7: Neoplasia colon
+0003;E0003;N007;;2025-01-01 09:00:00.000;ADMINIST.;C7;Visita;Informada;Servei sintetic;C18.7: Neoplasia colon
+0003;E0003;N008;;2025-01-07 09:00:00.000;PROVES;C8;Colonoscopia;Informada;Servei sintetic;C18.7: Neoplasia colon
+0003;E0003;N009;;2025-01-08 09:00:00.000;LABORATOR;C9;Analitica;Informada;Servei sintetic;C18.7: Neoplasia colon
+0004;E0004;N010;;2025-01-01 09:00:00.000;ADMINIST.;C10;Visita;Informada;Servei sintetic;C18.7: Neoplasia colon
+0004;E0004;N011;;2025-01-09 09:00:00.000;PROVES;C11;Colonoscopia;Informada;Servei sintetic;C18.7: Neoplasia colon
+0004;E0004;N012;;2025-01-10 09:00:00.000;LABORATOR;C12;Analitica;Informada;Servei sintetic;C18.7: Neoplasia colon
+0005;E0005;N013;;2025-01-01 09:00:00.000;ADMINIST.;C13;Visita;Informada;Servei sintetic;C20: Neoplasia recto
+0005;E0005;N014;;2025-01-11 09:00:00.000;PROVES;C14;Colonoscopia;Informada;Servei sintetic;C20: Neoplasia recto
+0006;E0006;N015;;2025-01-01 09:00:00.000;ADMINIST.;C15;Visita;Informada;Servei sintetic;C20: Neoplasia recto
+0006;E0006;N016;;2025-01-11 09:00:00.000;PROVES;C16;Colonoscopia;Informada;Servei sintetic;C20: Neoplasia recto
+0007;E0007;N017;;2025-01-01 09:00:00.000;ADMINIST.;C17;Visita;Informada;Servei sintetic;C20: Neoplasia recto
+0007;E0007;N018;;2025-01-11 09:00:00.000;PROVES;C18;Colonoscopia;Informada;Servei sintetic;C20: Neoplasia recto
+0008;E0008;N019;;2025-01-01 09:00:00.000;PROVES;C19;Colonoscopia;Informada;Servei sintetic;
+0008;E0008;N020;;2025-01-03 09:00:00.000;ADMINIST.;C20;Visita;Informada;Servei sintetic;
+0008;E0008;N021;;2025-01-05 09:00:00.000;PROVES;C21;Colonoscopia;Informada;Servei sintetic;
+0009;E0009;N022;;2025-01-01 09:00:00.000;PROVES;C22;Colonoscopia;Informada;Servei sintetic;
+0009;E0009;N023;;2025-01-03 09:00:00.000;ADMINIST.;C23;Visita;Informada;Servei sintetic;
+0009;E0009;N024;;2025-01-05 09:00:00.000;PROVES;C24;Colonoscopia;Informada;Servei sintetic;
+000A;E000A;N025;;2025-01-01 09:00:00.000;ADMINIST.;C25;Visita;Informada;Servei sintetic;
+000A;E000A;N026;;2025-01-02 09:00:00.000;ADMINIST.;C26;Visita sucesiva;Informada;Servei sintetic;
+000A;E000A;N027;;2025-01-11 09:00:00.000;PROVES;C27;Colonoscopia;Informada;Servei sintetic;
+000B;E000B;N028;;;ADMINIST.;C28;Visita;Informada;Servei sintetic;
+000C;E000C;N029;;2025-01-01 09:00:00.000;ADMINIST.;C29;Visita;Informada;Servei sintetic;
+000C;E000C;N030;;2025-01-01 09:00:00.000;PROVES;C30;Colonoscopia;Informada;Servei sintetic;

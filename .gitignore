@@ -1,0 +1,78 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+# Local explicit temp/cache overrides; normal pytest/uv defaults stay outside the repo.
+/.pytest-*/
+/.uv-cache-*/
+/integration-tmp/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Node / frontend
+node_modules/
+web/dist/
+web/.vite/
+web/.vite-cache/
+*.tsbuildinfo
+
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/worktrees/
+*.log
+
+# Modelos de transcripción y descargas parciales: viven en la caché de usuario, nunca en Git
+*.bin
+*.gguf
+*.part
+*.verified.json
+ggml-*
+
+# Datos: solo se versionan fixtures pequeños (tests/fixtures)
+data/raw/*
+data/interim/*
+data/processed/*
+!data/*/.gitkeep
+outputs/*
+!outputs/.gitkeep
+*.parquet
+*.duckdb
+*.duckdb.wal
+!tests/fixtures/**
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Apps nativas (Capacitor, docs/MOBILE.md): web/ios y web/android SÍ pueden versionarse (traen su propio .gitignore para builds), pero
+# nunca las firmas ni credenciales: claves y certificados de firma, perfiles de aprovisionamiento y configuración de servicios.
+*.jks
+*.keystore
+*.p12
+*.p8
+*.mobileprovision
+*.certSigningRequest
+keystore.properties
+key.properties
+**/android/local.properties
+google-services.json
+GoogleService-Info.plist
+
+# Recursos sin derecho de redistribución: se cargan en local (docs/ASSETS.md) y no se versionan.
+web/public/branding/
+web/public/favicon.svg
+web/public/nody/
+web/public/models/vall-hebron/vh2.glb
+web/src/brand/*.local.tsx

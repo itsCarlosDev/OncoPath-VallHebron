@@ -1,0 +1,32 @@
+id,titulo,categoria,importe,fecha,nota
+1,Incidencia 01,salud,3.7,2026-09-02,Registro sintético 1
+2,Incidencia 02,energia,7.4,2026-09-03,Registro sintético 2
+3,Incidencia 03,agua,11.1,2026-09-04,<script>alert('x')</script>
+4,Incidencia 04,transporte,14.8,2026-09-05,
+5,=1+1,salud,18.5,2026-09-06,Registro sintético 5
+6,Incidencia 06,energia,22.2,2026-09-07,"Con ""comillas"", coma
+y salto de línea"
+7,Incidencia 07,agua,,2026-09-08,Registro sintético 7
+8,Incidencia 08,transporte,29.6,2026-09-09,
+9,Incidencia 09,salud,33.3,2026-09-10,Registro sintético 9
+10,Incidencia 10,energia,37.0,2026-09-11,Registro sintético 10
+11,Incidencia 11,agua,40.7,2026-09-12,Registro sintético 11
+12,Incidencia 12,transporte,44.4,2026-09-13,
+13,Incidencia 13,salud,48.1,2026-09-14,Registro sintético 13
+14,Incidencia 14,energia,,2026-09-15,Registro sintético 14
+15,Incidencia 15,agua,5.5,2026-09-16,Registro sintético 15
+16,Incidencia 16,transporte,9.2,2026-09-17,
+17,Incidencia 17,salud,12.9,2026-09-18,Registro sintético 17
+18,Incidencia 18,energia,16.6,2026-09-19,Registro sintético 18
+19,Incidencia 19,agua,20.3,2026-09-20,Registro sintético 19
+20,Incidencia 20,transporte,24.0,2026-09-21,
+21,Incidencia 21,salud,,2026-09-22,Registro sintético 21
+22,Incidencia 22,energia,31.4,2026-09-23,Registro sintético 22
+23,Incidencia 23,agua,35.1,2026-09-24,Registro sintético 23
+24,Incidencia 24,transporte,38.8,2026-09-25,
+25,Incidencia 25,salud,42.5,2026-09-26,Registro sintético 25
+26,Incidencia 26,energia,46.2,2026-09-27,Registro sintético 26
+27,Incidencia 27,agua,49.9,2026-09-28,Registro sintético 27
+28,Incidencia 28,transporte,,2026-09-01,
+29,Incidencia 29,salud,7.3,2026-09-02,Registro sintético 29
+30,Incidencia 30,energia,11.0,2026-09-03,Registro sintético 30

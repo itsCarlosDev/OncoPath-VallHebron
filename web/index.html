@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es" class="booting" data-boot="running">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f4f7fb" />
+    <title>Vall d'Hebron · Crowdflow</title>
+    <style>
+      /* Solo hasta que React pinta el shell: después el fondo del <html> es el de la app. */
+      html, html.booting { background: #ffffff; color-scheme: light; }
+      body { background: #f4f7fb; margin: 0; }
+      /*
+       * Fallback mínimo previo a React: un fondo y una línea de estado, sin imágenes ni animación de entrada. App.tsx lo retira
+       * cuando el shell (o sus skeletons) ya está pintado. Si React no llega a arrancar, aquí queda un mensaje y un botón para recargar.
+       */
+      #boot-fallback {
+        position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px; pointer-events: none;
+        background: #ffffff; color: #334155; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; text-align: center;
+      }
+      #boot-fallback .bf-msg { margin: 0; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 15px; line-height: 1.5; }
+      /* En un arranque normal la intro llega antes: el aviso solo aparece si React tarda, para no parpadear antes del logotipo. */
+      #boot-fallback:not(.bf-failed) > div { animation: bf-late 0s 1s both; }
+      @keyframes bf-late { from { visibility: hidden; } }
+      #boot-fallback .bf-tick { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #004eb3; animation: bf-blink 1.8s ease-in-out infinite; }
+      #boot-fallback .bf-reload {
+        display: none; margin: 14px auto 0; padding: 8px 16px; border: 1px solid #94a3b8; border-radius: 8px; background: #ffffff;
+        color: #0f172a; font: inherit; font-size: 14px; cursor: pointer; pointer-events: auto;
+      }
+      #boot-fallback.bf-failed .bf-reload { display: inline-block; }
+      #boot-fallback.bf-failed .bf-tick { animation: none; background: #b91c1c; }
+      @keyframes bf-blink { 50% { opacity: 0.3; } }
+      @media (prefers-reduced-motion: reduce) { #boot-fallback .bf-tick { animation: none; } }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="boot-fallback" role="status" aria-live="polite">
+      <div>
+        <p class="bf-msg"><span class="bf-tick" aria-hidden="true"></span><span id="bf-text">Preparando interfaz…</span></p>
+        <button id="bf-reload" class="bf-reload" type="button" onclick="location.reload()">Recargar</button>
+      </div>
+    </div>
+    <noscript><p style="position:fixed;inset:auto 0 40% 0;z-index:70;margin:0;text-align:center;color:#0f172a;font:14px sans-serif">Esta aplicación necesita JavaScript.</p></noscript>
+    <script>
+      // Si React no arranca, no dejamos una pantalla vacía ni un indicador sin salida: mensaje claro y botón para recargar.
+      (function () {
+        function say(msg, failed) {
+          var box = document.getElementById('boot-fallback')
+          if (!box) return // React ya lo retiró: no hay nada que decir
+          var el = document.getElementById('bf-text')
+          if (el) el.textContent = msg
+          if (failed) box.className = 'bf-failed'
+        }
+        window.__bootFail = function () { say('No se ha podido cargar la interfaz. Recarga la página.', true) }
+        window.addEventListener('error', window.__bootFail)
+        window.addEventListener('unhandledrejection', window.__bootFail)
+        setTimeout(function () { say('La interfaz tarda más de lo esperado. Recarga la página si persiste.', true) }, 8000)
+      })()
+    </script>
+    <script type="module" src="/src/main.tsx" onerror="window.__bootFail()"></script>
+  </body>
+</html>

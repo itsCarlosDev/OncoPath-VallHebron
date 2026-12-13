@@ -1,0 +1,10 @@
+/** API pura del World Builder: registro, esquema V2, operaciones, historial, pathing y persistencia. */
+export * from './types.ts'
+export * from './registry.ts'
+export * from './sceneSchema.ts'
+export * from './operations.ts'
+export * from './history.ts'
+export * from './persistence.ts'
+export * from './pathing.ts'
+export * from './limits.ts'
+export * from './presets/catalog.ts'

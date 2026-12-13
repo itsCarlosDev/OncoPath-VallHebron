@@ -1,0 +1,140 @@
+"""Arranca OncoPath en local con datos sintéticos: uv run --locked python start.py"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+import webbrowser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+WEB = ROOT / "web"
+EXTRAS = ("api", "excel", "docs", "stt")
+# Variables que podrían apuntar la demostración a datos o servicios ajenos a ella.
+BLOCKED_PREFIXES = ("HACK_", "AI_", "ANOMALY_", "ONCOPATH_", "GEMINI_", "ANTHROPIC_")
+
+
+def fail(message: str) -> None:
+    raise SystemExit(f"OncoPath: {message}")
+
+
+def storage_root() -> Path:
+    if sys.platform == "win32":
+        base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
+    elif sys.platform == "darwin":
+        base = Path.home() / "Library" / "Application Support"
+    else:
+        base = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
+    result = (base / "OncoPath-VH" / "synthetic-demo").resolve()
+    if result.is_relative_to(ROOT):
+        fail("El almacén debe quedar fuera del repositorio.")
+    return result
+
+
+def environment(store: Path, *, fixtures: bool) -> dict[str, str]:
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith(BLOCKED_PREFIXES)}
+    env.update(
+        {
+            "ONCOPATH_NO_DOTENV": "1",
+            "ONCOPATH_SERVE_WEB": "1",
+            "ONCOPATH_DEMO_COHORT": "0" if fixtures else "1",
+            "HACK_MODE": "sample",
+            "HACK_PATHWAYS_DIR": str(store / "pathways"),
+            "HACK_INGESTION_DIR": str(store / "ingestion"),
+            "ANOMALY_DEMO_MODE": "1",
+            "ANOMALY_REVIEW_STORE": str(store / "anomaly-review.json"),
+            "AI_PROVIDER": "disabled",
+        }
+    )
+    return env
+
+
+def healthy(url: str) -> bool:
+    try:
+        with urllib.request.urlopen(url, timeout=5) as response:
+            return response.status == 200 and json.loads(response.read()).get("status") == "ok"
+    except (OSError, ValueError, urllib.error.URLError):
+        return False
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", type=int, default=0, help="puerto fijo (por defecto, uno libre)")
+    parser.add_argument("--fixtures", action="store_true", help="usar los fixtures mínimos en lugar de la cohorte")
+    parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--skip-build", action="store_true", help="reutilizar web/dist ya compilado")
+    args = parser.parse_args()
+
+    uv, node, npm = shutil.which("uv"), shutil.which("node"), shutil.which("npm")
+    if not (uv and node and npm):
+        fail("Se necesitan uv y Node.js 24 con npm.")
+    version = subprocess.run([node, "--version"], capture_output=True, text=True, check=True).stdout.strip()
+    if not version.startswith("v24."):
+        fail(f"Se necesita Node.js 24; detectado {version}.")
+
+    store = storage_root()
+    for name in ("pathways", "ingestion"):
+        (store / name).mkdir(parents=True, exist_ok=True)
+    env = environment(store, fixtures=args.fixtures)
+
+    print("OncoPath: preparando dependencias bloqueadas…", flush=True)
+    sync = [uv, "sync", "--locked", "--inexact"]
+    for extra in EXTRAS:
+        sync += ["--extra", extra]
+    subprocess.run(sync, cwd=ROOT, check=True)
+    if not (WEB / "node_modules" / ".package-lock.json").is_file():
+        subprocess.run([npm, "ci", "--ignore-scripts"], cwd=WEB, env=env, check=True)
+    if not args.skip_build or not (WEB / "dist" / "index.html").is_file():
+        print("OncoPath: compilando interfaz…", flush=True)
+        subprocess.run([npm, "run", "build"], cwd=WEB, env=env, check=True)
+    if not (WEB / "src" / "brand" / "brandMarks.local.tsx").is_file():
+        print("OncoPath: sin recursos institucionales ni 3D restringidos (docs/ASSETS.md).", flush=True)
+
+    with socket.socket() as sock:
+        try:
+            sock.bind(("127.0.0.1", args.port))
+        except OSError:
+            fail(f"El puerto {args.port} está ocupado.")
+        port = sock.getsockname()[1]
+    url = f"http://127.0.0.1:{port}"
+    server = subprocess.Popen(
+        [sys.executable, "-m", "uvicorn", "apps.api:app", "--host", "127.0.0.1", "--port", str(port)],
+        cwd=ROOT,
+        env=env,
+    )
+    try:
+        deadline = time.monotonic() + 60
+        while not healthy(url + "/api/health"):
+            if server.poll() is not None:
+                fail(f"La API terminó con código {server.returncode}.")
+            if time.monotonic() > deadline:
+                fail("La API no respondió al health check.")
+            time.sleep(0.25)
+        print(f"OncoPath listo en {url} (datos sintéticos). Ctrl+C para cerrar.", flush=True)
+        if not args.no_browser:
+            webbrowser.open(url)
+        server.wait()
+    finally:
+        if server.poll() is None:
+            server.terminate()
+            try:
+                server.wait(timeout=8)
+            except subprocess.TimeoutExpired:
+                server.kill()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, subprocess.CalledProcessError) as error:
+        fail(f"Fallo al preparar o arrancar la aplicación: {error}")
+    except KeyboardInterrupt:
+        print("\nOncoPath cerrado.")

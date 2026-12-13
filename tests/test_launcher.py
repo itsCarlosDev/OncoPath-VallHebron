@@ -1,0 +1,50 @@
+"""Aislamiento del lanzador y servidor de un único puerto."""
+
+from __future__ import annotations
+
+import importlib
+from pathlib import Path
+
+import start
+from fastapi.testclient import TestClient
+
+
+def test_environment_drops_inherited_data_and_provider_settings(monkeypatch, tmp_path: Path) -> None:
+    for name in ("HACK_PATIENTS_SOURCE", "HACK_DATA_ROOT", "HACK_PATHWAY_EXPLORER_HTML", "GEMINI_API_KEY", "AI_PROVIDER"):
+        monkeypatch.setenv(name, "inherited")
+    env = start.environment(tmp_path, fixtures=False)
+    assert "inherited" not in env.values()
+    assert env["HACK_MODE"] == "sample"
+    assert env["ONCOPATH_NO_DOTENV"] == env["ONCOPATH_DEMO_COHORT"] == "1"
+
+
+def test_dotenv_opt_out(monkeypatch, tmp_path: Path) -> None:
+    from hackcore import config
+
+    dotenv = tmp_path / ".env"
+    dotenv.write_text("HACK_PATIENTS_SOURCE=private.csv\n", encoding="utf-8")
+    monkeypatch.delenv("HACK_PATIENTS_SOURCE", raising=False)
+    monkeypatch.setenv("ONCOPATH_NO_DOTENV", "1")
+    config.load_dotenv(dotenv)
+    assert "HACK_PATIENTS_SOURCE" not in __import__("os").environ
+
+
+def test_spa_fallback_never_shadows_api_or_escapes_dist(monkeypatch) -> None:
+    dist = Path(__file__).resolve().parents[1] / "web" / "dist"
+    if not (dist / "index.html").is_file():
+        import pytest
+
+        pytest.skip("frontend sin compilar")
+    monkeypatch.setenv("ONCOPATH_SERVE_WEB", "1")
+    import apps.api
+
+    module = importlib.reload(apps.api)
+    try:
+        client = TestClient(module.app, base_url="http://127.0.0.1")
+        assert client.get("/pacientes").headers["content-type"].startswith("text/html")
+        assert client.get("/api/no-existe").status_code == 404
+        assert client.get("/assets/no-existe.js").status_code == 404
+        assert "uv_build" not in client.get("/%2e%2e/%2e%2e/pyproject.toml").text
+    finally:
+        monkeypatch.delenv("ONCOPATH_SERVE_WEB")
+        importlib.reload(apps.api)
