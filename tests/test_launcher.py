@@ -5,12 +5,21 @@ from __future__ import annotations
 import importlib
 from pathlib import Path
 
-import start
 from fastapi.testclient import TestClient
 
+import start
 
-def test_environment_drops_inherited_data_and_provider_settings(monkeypatch, tmp_path: Path) -> None:
-    for name in ("HACK_PATIENTS_SOURCE", "HACK_DATA_ROOT", "HACK_PATHWAY_EXPLORER_HTML", "GEMINI_API_KEY", "AI_PROVIDER"):
+
+def test_environment_drops_inherited_data_and_provider_settings(
+    monkeypatch, tmp_path: Path
+) -> None:
+    for name in (
+        "HACK_PATIENTS_SOURCE",
+        "HACK_DATA_ROOT",
+        "HACK_PATHWAY_EXPLORER_HTML",
+        "GEMINI_API_KEY",
+        "AI_PROVIDER",
+    ):
         monkeypatch.setenv(name, "inherited")
     env = start.environment(tmp_path, fixtures=False)
     assert "inherited" not in env.values()

@@ -1,7 +1,7 @@
-"""Copia a esta carpeta los recursos sin derecho de redistribución desde una copia autorizada del proyecto original.
+"""Importa los recursos no redistribuibles desde una copia autorizada del proyecto original.
 
 Uso: uv run --no-project python scripts/import_local_assets.py RUTA_AL_ORIGINAL
-Los destinos están en .gitignore; nunca deben versionarse ni compartirse sin permiso de sus titulares.
+Los destinos están en .gitignore; no los versiones ni compartas sin permiso de sus titulares.
 """
 
 from __future__ import annotations
@@ -11,7 +11,12 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ("web/public/favicon.svg", "web/public/branding", "web/public/nody", "web/public/models/vall-hebron/vh2.glb")
+ASSETS = (
+    "web/public/favicon.svg",
+    "web/public/branding",
+    "web/public/nody",
+    "web/public/models/vall-hebron/vh2.glb",
+)
 MARKS = "web/src/brand/brandMarks.local.tsx"
 START = '        <svg className="brand-intro__text"'
 END = "      </div>\n    </div>\n  )\n}"
@@ -40,7 +45,9 @@ def main() -> None:
     marks.parent.mkdir(parents=True, exist_ok=True)
     marks.write_text(
         "// Trazados institucionales: recurso restringido, no versionar.\n"
-        "export default function BrandMarks() {\n  return (\n    <>\n" + app[start:end] + "    </>\n  )\n}\n",
+        "export default function BrandMarks() {\n  return (\n    <>\n"
+        + app[start:end]
+        + "    </>\n  )\n}\n",
         encoding="utf-8",
         newline="\n",
     )

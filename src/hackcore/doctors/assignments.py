@@ -29,7 +29,9 @@ if os.environ.get("ONCOPATH_DEMO_COHORT") == "1":
     _SYNTHETIC = tuple(
         Assignment(
             "demo-doctor-01",
-            hashlib.sha256(f"ONCOPATH-SYNTHETIC-DEMO-PATIENT-{number:04d}".encode()).hexdigest().upper(),
+            hashlib.sha256(f"ONCOPATH-SYNTHETIC-DEMO-PATIENT-{number:04d}".encode())
+            .hexdigest()
+            .upper(),
         )
         for number in range(1, 97, 8)
     )

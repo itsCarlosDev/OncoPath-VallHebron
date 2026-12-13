@@ -69,7 +69,9 @@ def healthy(url: str) -> bool:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=0, help="puerto fijo (por defecto, uno libre)")
-    parser.add_argument("--fixtures", action="store_true", help="usar los fixtures mínimos en lugar de la cohorte")
+    parser.add_argument(
+        "--fixtures", action="store_true", help="usar los fixtures mínimos en lugar de la cohorte"
+    )
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument(
         "--with-voice-model",
@@ -77,15 +79,21 @@ def main() -> None:
         help="descargar (una vez, unos 490 MB desde Hugging Face) el modelo local de dictado",
     )
     parser.add_argument(
-        "--keep-imports", action="store_true", help="conservar las importaciones de Excel/CSV entre arranques"
+        "--keep-imports",
+        action="store_true",
+        help="conservar las importaciones de Excel/CSV entre arranques",
     )
-    parser.add_argument("--skip-build", action="store_true", help="reutilizar web/dist ya compilado")
+    parser.add_argument(
+        "--skip-build", action="store_true", help="reutilizar web/dist ya compilado"
+    )
     args = parser.parse_args()
 
     uv, node, npm = shutil.which("uv"), shutil.which("node"), shutil.which("npm")
     if not (uv and node and npm):
         fail("Se necesitan uv y Node.js 24 con npm.")
-    version = subprocess.run([node, "--version"], capture_output=True, text=True, check=True).stdout.strip()
+    version = subprocess.run(
+        [node, "--version"], capture_output=True, text=True, check=True
+    ).stdout.strip()
     if not version.startswith("v24."):
         fail(f"Se necesita Node.js 24; detectado {version}.")
 
@@ -94,7 +102,9 @@ def main() -> None:
         (store / name).mkdir(parents=True, exist_ok=True)
     # Una importación previa sustituiría a la cohorte sintética: por defecto solo dura esta sesión.
     session = None if args.keep_imports else tempfile.TemporaryDirectory(prefix="oncopath-imports-")
-    env = environment(store, fixtures=args.fixtures, imports=Path(session.name) if session else None)
+    env = environment(
+        store, fixtures=args.fixtures, imports=Path(session.name) if session else None
+    )
 
     print("OncoPath: preparando dependencias bloqueadas…", flush=True)
     sync = [uv, "sync", "--locked", "--inexact"]
@@ -114,7 +124,10 @@ def main() -> None:
         print("OncoPath: compilando interfaz…", flush=True)
         subprocess.run([npm, "run", "build"], cwd=WEB, env=env, check=True)
     if not (WEB / "src" / "brand" / "brandMarks.local.tsx").is_file():
-        print("OncoPath: sin recursos institucionales ni 3D restringidos (docs/ASSETS.md).", flush=True)
+        print(
+            "OncoPath: sin recursos institucionales ni 3D restringidos (docs/ASSETS.md).",
+            flush=True,
+        )
 
     with socket.socket() as sock:
         try:
@@ -124,7 +137,16 @@ def main() -> None:
         port = sock.getsockname()[1]
     url = f"http://127.0.0.1:{port}"
     server = subprocess.Popen(
-        [sys.executable, "-m", "uvicorn", "apps.api:app", "--host", "127.0.0.1", "--port", str(port)],
+        [
+            sys.executable,
+            "-m",
+            "uvicorn",
+            "apps.api:app",
+            "--host",
+            "127.0.0.1",
+            "--port",
+            str(port),
+        ],
         cwd=ROOT,
         env=env,
     )
