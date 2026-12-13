@@ -64,7 +64,7 @@ export const resetOnboardingMemory = () => {
 export type TourStep = { id: 'dashboard' | 'datos' | 'asistente'; title: string; body: string }
 
 export const WELCOME = {
-  title: 'Bienvenido a Crowdflow',
+  title: 'Bienvenido a OncoPath',
   subtitle: 'Explora tus datos, visualiza información y descubre lo que puedes construir.',
   intro: 'Soy Nodi. Te enseño lo básico en tres pasos.',
 } as const
@@ -72,7 +72,7 @@ export const WELCOME = {
 export const TOUR_STEPS: readonly TourStep[] = [
   {
     id: 'dashboard',
-    title: 'Conoce Crowdflow',
+    title: 'Conoce OncoPath',
     body: 'El Dashboard resume los indicadores y la información general de los datos disponibles. Si ves «sample» junto al origen, son datos de ejemplo, no resultados reales.',
   },
   {

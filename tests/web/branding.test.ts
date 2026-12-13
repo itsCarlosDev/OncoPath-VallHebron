@@ -61,7 +61,7 @@ test('header and mobile sheet integrate institutional branding without breaking 
   const header = read('web/src/app/AppHeader.tsx')
   assert.match(header, /vall-hebron-symbol\.svg/)
   assert.match(header, /data-brand-anchor/)
-  assert.match(header, /Ver tutorial de Crowdflow/)
+  assert.match(header, /Ver tutorial de OncoPath/)
   const sheet = read('web/src/app/MobileMoreSheet.tsx')
   assert.match(sheet, /vall-hebron-logo\.svg/)
   assert.match(sheet, /data-more-sheet/)

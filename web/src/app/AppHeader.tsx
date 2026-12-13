@@ -106,8 +106,8 @@ export function AppHeader({ route }: { route: AppRoute | undefined }) {
       <button
         type="button"
         onClick={() => openOnboarding('manual')}
-        aria-label="Ver tutorial de Crowdflow"
-        title="Ver tutorial de Crowdflow"
+        aria-label="Ver tutorial de OncoPath"
+        title="Ver tutorial de OncoPath"
         className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors hover:bg-accent/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
       >
         <CircleHelp aria-hidden="true" className="size-5" />

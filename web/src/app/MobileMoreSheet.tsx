@@ -107,7 +107,7 @@ export function MobileMoreSheet({ open, pathname, onOpenChange, onProfileOpenCha
               }}
             >
               <CircleHelp aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
-              Ver tutorial de Crowdflow
+              Ver tutorial de OncoPath
             </button>
           </div>
 
