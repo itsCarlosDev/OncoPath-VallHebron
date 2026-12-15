@@ -97,7 +97,8 @@ desarrollo de esa base no forma parte de este repositorio.
   incluye se dibujan como prismas con la huella y las plantas de OpenStreetMap. Algún rótulo puede quedar oculto al
   solaparse con otro (por ejemplo, VHIR Collserola en la vista inicial).
 - El proyecto original podía mostrar además, en «Editor de vías», un explorador HTML que no se distribuye porque contiene
-  datos de pacientes. Sin él, la pantalla muestra el tablero de vías sobre la cohorte sintética.
+  datos de pacientes. Sin él, la pantalla muestra el tablero de vías sobre la cohorte sintética. Quien disponga del
+  HTML puede verlo en local con `start.py --explorer-html RUTA` (fuera del repositorio; se sirve aislado y sin red).
 - El dictado y la lectura en voz alta se han probado solo en Windows con Chrome.
 - El mapa 2D pide las teselas a proveedores externos (CARTO u OpenFreeMap).
 

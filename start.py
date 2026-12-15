@@ -19,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "web"
 EXTRAS = ("api", "excel", "stt")
+EXPLORER_TEMPLATE = ROOT / "src" / "hackcore" / "pathways" / "explorer" / "pathway-explorer.html"
 # Variables que podrían apuntar la demostración a datos o servicios ajenos a ella.
 BLOCKED_PREFIXES = ("HACK_", "AI_", "ANOMALY_", "ONCOPATH_", "GEMINI_", "ANTHROPIC_")
 
@@ -61,8 +62,23 @@ def storage_root() -> Path:
     return result
 
 
-def environment(store: Path, *, fixtures: bool) -> dict[str, str]:
+def local_explorer(raw: str) -> Path:
+    """HTML del explorador indicado por la persona: debe quedar fuera del repositorio."""
+    path = Path(raw).expanduser().resolve()
+    if path.suffix.lower() not in (".html", ".htm") or not path.is_file():
+        fail("--explorer-html debe apuntar a un fichero .html existente.")
+    if path.is_relative_to(ROOT):
+        fail("El HTML del explorador debe quedar fuera del repositorio.")
+    return path
+
+
+def environment(store: Path, *, fixtures: bool, explorer: Path | None = None) -> dict[str, str]:
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith(BLOCKED_PREFIXES)}
+    # El explorador del Editor de vías es la plantilla sintética del repositorio, si está, o el
+    # HTML que la persona indique para esta ejecución. Sin ninguno, la ruta muestra el editor.
+    explorer = explorer or (EXPLORER_TEMPLATE if EXPLORER_TEMPLATE.is_file() else None)
+    if explorer is not None:
+        env["HACK_PATHWAY_EXPLORER_HTML"] = str(explorer)
     env.update(
         {
             "ONCOPATH_NO_DOTENV": "1",
@@ -116,6 +132,11 @@ def main() -> None:
     parser.add_argument(
         "--skip-build", action="store_true", help="reutilizar web/dist ya compilado"
     )
+    parser.add_argument(
+        "--explorer-html",
+        metavar="RUTA",
+        help="uso local: HTML del explorador, fuera del repositorio (puede tener datos reales)",
+    )
     args = parser.parse_args()
     if args.port and args.port < 1024:
         fail("Usa un puerto igual o superior a 1024.")
@@ -132,7 +153,14 @@ def main() -> None:
     store = storage_root()
     for name in ("pathways", "ingestion"):
         (store / name).mkdir(parents=True, exist_ok=True)
-    env = environment(store, fixtures=args.fixtures)
+    explorer = local_explorer(args.explorer_html) if args.explorer_html else None
+    env = environment(store, fixtures=args.fixtures, explorer=explorer)
+    if explorer is not None:
+        print(
+            "OncoPath: explorador local indicado por ti; puede contener datos reales, "
+            "no lo grabes ni lo compartas.",
+            flush=True,
+        )
     # Un CSV confirmado sustituye a la cohorte sintética: los de arranques anteriores solo cuentan
     # con --keep-imports. No se escribe en el almacén, que otra instancia puede estar usando.
     if not args.keep_imports:

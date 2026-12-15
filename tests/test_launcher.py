@@ -102,3 +102,36 @@ def test_neural_voices_are_downloaded_with_their_pinned_hashes(monkeypatch) -> N
     expected = [(f.name, f.sha256, f.size) for v in voices.VOICES for f in v.files]
     assert [(s.name, s.sha256, s.size) for s, _ in seen] == expected
     assert {root for _, root in seen} == {voices.cache_root()}
+
+
+def test_explorer_is_only_served_from_the_template_or_an_explicit_local_file(
+    monkeypatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("HACK_PATHWAY_EXPLORER_HTML", "inherited")
+    missing = tmp_path / "no-template.html"
+    monkeypatch.setattr(start, "EXPLORER_TEMPLATE", missing)
+    assert "HACK_PATHWAY_EXPLORER_HTML" not in start.environment(tmp_path, fixtures=False)
+
+    missing.write_text("<!doctype html>", encoding="utf-8")
+    env = start.environment(tmp_path, fixtures=False)
+    assert env["HACK_PATHWAY_EXPLORER_HTML"] == str(missing)
+
+    local = tmp_path / "local.html"
+    env = start.environment(tmp_path, fixtures=False, explorer=local)
+    assert env["HACK_PATHWAY_EXPLORER_HTML"] == str(local)
+
+
+def test_local_explorer_must_be_an_html_file_outside_the_repository(tmp_path: Path) -> None:
+    import pytest
+
+    page = tmp_path / "explorer.html"
+    page.write_text("<!doctype html>", encoding="utf-8")
+    assert start.local_explorer(str(page)) == page.resolve()
+    (tmp_path / "x.txt").write_text("x", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        start.local_explorer(str(tmp_path / "x.txt"))
+    with pytest.raises(SystemExit):
+        start.local_explorer(str(start.ROOT / "README.md"))
+    inside = start.ROOT / "docs" / "ASSETS.md"
+    with pytest.raises(SystemExit):
+        start.local_explorer(str(inside))
