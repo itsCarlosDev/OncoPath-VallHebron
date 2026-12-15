@@ -27,7 +27,6 @@ web/.vite-cache/
 *.key
 CLAUDE.local.md
 .claude/settings.local.json
-.claude/worktrees/
 *.log
 
 # Modelos de transcripción y descargas parciales: viven en la caché de usuario, nunca en Git
