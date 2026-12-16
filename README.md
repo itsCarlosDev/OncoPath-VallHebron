@@ -1,117 +1,130 @@
-# OncoPath — recorridos de pacientes con cáncer colorrectal
+<!-- Adapted from Modern README Templates — Hackathon Showcase.
+     Template attribution and MIT notice: docs/media/README-template-LICENSE.txt.
+     This notice applies to the template, not to the OncoPath application. -->
 
-Proyecto del equipo para **VallHebron GenAI Hack 2026**. Aplicación web local para entender cómo recorren el hospital
-los pacientes con cáncer de colon y recto: qué pruebas se suceden, cuánto se tarda, dónde se acumulan las esperas y
-cómo se compara lo observado con la vía de referencia.
+<h1 align="center">OncoPath</h1>
 
-> **No es un producto sanitario.** No tiene autenticación ni validación clínica y funciona **solo con datos sintéticos**.
-> No introduzcas datos de pacientes reales.
+<p align="center"><strong>From clinical pathways to a navigable 3D hospital campus.</strong></p>
+<p align="center">A hackathon prototype for exploring colorectal cancer care pathways, visualising patient journeys and designing hypothetical alternatives.</p>
 
-## El problema
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.12" />
+  <img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB" alt="React" />
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/DuckDB-FFF000?style=flat-square&logo=duckdb&logoColor=black" alt="DuckDB" />
+  <img src="https://img.shields.io/badge/Demo-synthetic%20data-45C9A5?style=flat-square" alt="Demo uses synthetic data" />
+</p>
 
-El recorrido diagnóstico y terapéutico de un paciente oncológico queda repartido en registros de prestaciones que no
-muestran el proceso. La aplicación reconstruye esa secuencia por paciente y por cohorte para que un equipo clínico
-pueda revisarla.
+<p align="center">
+  <a href="#demo">Demo</a> ·
+  <a href="#highlights">Highlights</a> ·
+  <a href="#how-it-works">Architecture</a> ·
+  <a href="#run-locally">Run locally</a> ·
+  <a href="#team">Team</a>
+</p>
 
-## Capturas
+<p align="center">
+  <a href="docs/media/01-campus-3d.gif"><img src="docs/media/campus-cover.webp" width="100%" alt="OncoPath interactive 3D recreation of the hospital campus" /></a>
+</p>
 
-Tomadas de un clon limpio de este repositorio, con datos sintéticos y sin los recursos que no se distribuyen (ver más abajo).
+## The challenge
 
-![Explorador de pacientes](docs/screenshots/pacientes.png)
-![Variantes frecuentes](docs/screenshots/variantes.png)
-![OncoPath](docs/screenshots/oncopath.png)
-![Editor de vías](docs/screenshots/editor-vias.png)
-![Campus 3D](docs/screenshots/campus-3d.png)
+Developed during the Vall d’Hebron Datathon 2026, OncoPath addresses a practical question: how can complex clinical journeys be understood both as sequences of healthcare activities and as movements through a hospital campus?
 
-## Funcionalidades
+## Our solution
 
-| Área | Qué hace |
+OncoPath brings together pathway analytics, interactive spatial visualisation and a clinical pathway editor. Rather than treating care events as isolated rows in a dataset, it links them into journeys that can be inspected, compared and used as a starting point for hypothetical pathway design.
+
+## Demo
+
+The recordings below show the actual application running with synthetic demonstration data. The campus is a conceptual reconstruction, not an official clinical floor plan or GPS tracking system.
+
+### 01 · Explore the hospital campus in 3D
+
+Orbit the campus, inspect buildings, change perspective and explore current (AS-IS) and proposed (TO-BE) campus views.
+
+<p align="center"><img src="docs/media/01-campus-3d.gif" width="100%" alt="Animated orbit around the 3D hospital campus" /></p>
+
+### 02 · Follow a patient's journey
+
+Select a synthetic patient and replay their sequence of care activities in the spatial viewer. This example contains eight stages, six of which can be located on the map; the remaining two are explicitly shown as unknown.
+
+<p align="center"><img src="docs/media/02-recorrido-paciente.gif" width="100%" alt="Synthetic patient journey with animated route, clinical stages and building labels" /></p>
+
+### 03 · Design an alternative clinical pathway
+
+Explore observed sequences, create an editable TO-BE proposal and adjust planned intervals. The recording demonstrates a hypothetical proposal changing from 24 to 20 days under manually entered assumptions. These values are not an observed clinical baseline or evidence of improved outcomes.
+
+<p align="center"><img src="docs/media/03-as-is-to-be.gif" width="100%" alt="Clinical pathway editor with observed sequences, editable proposed nodes and hypothetical simulation" /></p>
+
+## Highlights
+
+| Capability | What it enables |
 | --- | --- |
-| Pacientes y ficha | Explorador de la cohorte, recorrido cronológico y vía de referencia |
-| Variantes frecuentes | Secuencias completas con frecuencia, denominador y tiempos |
-| Colon vs recto | Recorrido medio por localización |
-| OncoPath | Árbol de continuaciones observadas, cuellos de botella y borrador TO-BE editable |
-| Editor de vías | Tablero de continuaciones observadas paso a paso y propuesta TO-BE a partir de la vía elegida |
-| Anomalías y datos | Revisión de alertas; importación de Excel revisado y reglas versionadas |
-| Mapa 2D y campus 3D | Recorrido animado de un paciente y vista de campus futuro (recreación ilustrativa) |
-| Asistente | Preguntas por texto o voz, resueltas con reglas y cálculos locales |
+| Interactive 3D campus | Spatial exploration of hospital buildings and conceptual campus scenarios. |
+| Patient journey replay | Connect sequential care events with inferred locations and pedestrian routes. |
+| Pathway analytics | Explore frequent variants and compare colorectal care pathways. |
+| AS-IS / TO-BE editor | Build and edit proposals from observed sequences without modifying the source pathway. |
+| Hypothetical simulation | Evaluate planned intervals and dependencies, with assumptions made explicit. |
+| Data management | Import structured CSV and Excel data and review data quality. |
 
-El selector de perfil (Jefe de servicio, Médico, Desarrollador) cambia la navegación; **no es control de acceso**.
+## How it works
 
-## Arranque
+```mermaid
+flowchart LR
+    A[Structured care events] --> B[Validation and data processing]
+    B --> C[Pathway analytics]
+    B --> D[Patient journey reconstruction]
+    C --> E[Observed AS-IS pathways]
+    D --> F[Interactive 3D campus]
+    E --> G[Editable TO-BE proposal]
+    G --> H[Hypothetical simulation]
+```
 
-Requisitos: `uv`, Node.js 24 con npm y conexión la primera vez.
+The system separates data processing and analysis in Python from the web application. A FastAPI layer exposes the results to the React and TypeScript interface. The 3D viewer connects care activities to inferred campus locations; unknown locations remain explicit instead of being presented as verified movements.
 
-```sh
+## Built with
+
+| Layer | Technologies |
+| --- | --- |
+| Data and analytics | Python, DuckDB, pandas, NumPy |
+| API | FastAPI |
+| Frontend | React, TypeScript, Vite |
+| Spatial visualisation | 3D campus models, OpenStreetMap data |
+| Local environment | uv, Node.js, npm |
+
+## Run locally
+
+From the root of a local checkout, with Python 3.12, uv and the required Node.js/npm environment available:
+
+```bash
 uv run --locked python start.py
 ```
 
-Instala las dependencias bloqueadas, compila la interfaz, arranca un único servidor en `127.0.0.1` y abre el navegador.
-Carga una cohorte sintética y determinista de 96 pacientes y 813 prestaciones. Las reglas y el historial de «Administración de
-datos» se conservan; un CSV confirmado sustituye a la cohorte solo hasta el siguiente arranque (`--keep-imports` lo recupera). Otras opciones: `--fixtures` (datos mínimos de las pruebas),
-`--port`, `--no-browser`, `--skip-build`. Lo que se guarda queda fuera del repositorio
-(`%LOCALAPPDATA%/OncoPath-VH`, `~/Library/Application Support/OncoPath-VH` o `~/.local/share/OncoPath-VH`).
+Use the bundled synthetic demonstration data. The separate clinical explorer and institution-specific resources are not part of this demonstration package.
 
-Algunos recursos originales (logotipo, mascota Nodi y el modelo 3D del campus) no se distribuyen: ver
-[docs/ASSETS.md](docs/ASSETS.md). Sin ellos la aplicación funciona, pero su aspecto **no** es exactamente el que se presentó:
-no aparecen el logotipo ni la mascota, y el campus 3D se dibuja con volúmenes generados a partir de datos abiertos.
+## Team
 
-## Arquitectura y tecnologías
+Developed collaboratively during the hackathon. Contributors credited in the project records include:
 
-- `web/`: React 19, TypeScript, Vite, Tailwind CSS, MapLibre GL, Three.js con react-three-fiber y Recharts.
-- `apps/`: adaptadores FastAPI finos. `src/hackcore/`: dominio en Python 3.12 (DuckDB, pandas).
-- Contratos espejados entre `src/hackcore/contracts.py` y `web/src/lib/contracts.ts`.
-- Dictado opcional en local (Whisper mediante `pywhispercpp`). El modelo no se descarga solo: añade
-  `--with-voice-model` al arranque (unos 490 MB). La lectura en voz alta usa las voces del navegador; con `--with-tts`
-  se instala además la voz neuronal local (Piper, GPL-3.0; voz castellana CC0 y catalana CC BY-SA 3.0 ES). Ni el motor
-  ni las voces se distribuyen con este repositorio. Ambas voces están afinadas a partir de la voz inglesa «lessac», cuyo
-  corpus tiene una [licencia solo para investigación, no comercial](https://www.cstr.ed.ac.uk/projects/blizzard/2013/lessac_blizzard2013/license.html);
-  revísala antes de usarlas.
+| Contributor | Profile |
+| --- | --- |
+| Carlos Morales Artés | [@itsCarlosDev](https://github.com/itsCarlosDev) |
+| François | [@Francois0405](https://github.com/Francois0405) |
+| RubenCamus | [@RubenCamus](https://github.com/RubenCamus) |
 
-## Pruebas
+## What we learned
 
-```sh
-uv run --locked --extra api --extra excel --extra stt pytest -q
-node --test tests/web/*.test.ts
-```
+Connecting temporal care pathways with a spatial model makes otherwise abstract sequences easier to explore. The project also illustrates the importance of explicit assumptions, unknown locations, and the separation between observed data and hypothetical proposals.
 
-## Equipo y contribuciones
+## Acknowledgements
 
-Según los commits del proyecto original fechados el 27 y 28 de noviembre de 2026, posteriores a su commit inicial:
+- Vall d’Hebron Datathon 2026, its organisers and participating clinical professionals.
+- [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) — ODbL attribution for the map data.
+- Ajuntament de Barcelona — adapted 3D CAD volumes, CC BY 4.0, as credited in the application.
+- README layout adapted from [Modern README Templates — Hackathon Showcase](https://github.com/itsCarlosDev/modern-readme-templates/blob/main/templates/hackathon-showcase.md).
 
-- **Carlos Morales Artés** (`itsCarlosDev`): análisis OncoPath (cuellos de botella e insights), identidad visual y
-  perfiles de demostración, integración del mapa y entrega.
-- **RubenCamus**: primer visor 3D, mejoras de la vista de pacientes del perfil médico, tablero del editor de vías e
-  integración de su explorador visual.
-- **Francois0405**: mapa 2D con seguimiento de recorridos, rutas por el campus y ajustes de la vista de desarrollo.
+## Project status and license
 
-El commit inicial incorporaba una base propia preparada antes del evento. Parte de ese código se conserva porque el
-producto lo usa (por ejemplo, la estructura de la interfaz, la voz, los avisos y el motor 3D); la infraestructura de
-desarrollo de esa base no forma parte de este repositorio.
-
-## Limitaciones
-
-- Sin autenticación ni autorización; pensado solo para loopback.
-- Las frecuencias y tiempos describen datos sintéticos; no son resultados clínicos.
-- El campus futuro y las rutas entre edificios son aproximaciones ilustrativas. Tres edificios que el CAD municipal no
-  incluye se dibujan como prismas con la huella y las plantas de OpenStreetMap. Algún rótulo puede quedar oculto al
-  solaparse con otro (por ejemplo, VHIR Collserola en la vista inicial).
-- El proyecto original podía mostrar además, en «Editor de vías», un explorador HTML que no se distribuye porque contiene
-  datos de pacientes. Sin él, la pantalla muestra el tablero de vías sobre la cohorte sintética. Quien disponga del
-  HTML puede verlo en local con `start.py --explorer-html RUTA` (fuera del repositorio; se sirve aislado y sin red).
-- El dictado y la lectura en voz alta se han probado solo en Windows con Chrome.
-- El mapa 2D pide las teselas a proveedores externos (CARTO u OpenFreeMap).
-
-## Créditos y licencias
-
-**El código y el material propio del equipo no tienen licencia de reutilización: todos los derechos reservados por sus
-autores.** Los datos y recursos de terceros conservan sus propias licencias:
-
-- Datos cartográficos © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL.
-- Modelos del Hospital General y del campus (`web/public/models/`) derivados de «Model Tridimensional d'edificacions
-  CAD 3D», [Ajuntament de Barcelona](https://portaldades.ajuntament.barcelona.cat/mapes/146),
-  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adaptaciones: conversión desde DWG, recorte del entorno,
-  alineación con el mapa, eliminación de duplicados, triangulación y asignación de edificios. El modelo del campus
-  usa además datos de OpenStreetMap (ODbL): contornos para identificar edificios, y huella y plantas para los tres que
-  faltan en el CAD. Se regenera con `scripts/build_campus_cad.py`.
-- Vall d'Hebron es una denominación de sus titulares; este repositorio no implica respaldo institucional.
+Hackathon research prototype; not a clinically validated system, medical device or official hospital application. The demonstration uses synthetic data. Map and third-party assets retain their respective attribution and license requirements. No repository-wide open-source license is asserted here. Public distribution remains subject to the relevant permissions.
