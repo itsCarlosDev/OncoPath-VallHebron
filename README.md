@@ -25,7 +25,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/media/01-campus-3d.gif"><img src="docs/media/campus-cover.webp" width="100%" alt="OncoPath interactive 3D recreation of the hospital campus" /></a>
+  <a href="docs/media/campus-hero.gif"><img src="docs/media/campus-hero.gif" width="100%" alt="OncoPath interactive 3D recreation of the hospital campus" /></a>
 </p>
 
 ## The challenge
@@ -44,7 +44,7 @@ The recordings below show the actual application running with synthetic demonstr
 
 Orbit the campus, inspect buildings, change perspective and explore current (AS-IS) and proposed (TO-BE) campus views.
 
-<p align="center"><img src="docs/media/01-campus-3d.gif" width="100%" alt="Animated orbit around the 3D hospital campus" /></p>
+
 
 ### 02 · Follow a patient's journey
 
