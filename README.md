@@ -2,10 +2,14 @@
      Template attribution and MIT notice: docs/media/README-template-LICENSE.txt.
      This notice applies to the template, not to the OncoPath application. -->
 
-<h1 align="center">OncoPath</h1>
+<h1 align="center">OncoPath for Vall d’Hebron</h1>
 
-<p align="center"><strong>From clinical pathways to a navigable 3D hospital campus.</strong></p>
-<p align="center">A hackathon prototype for exploring colorectal cancer care pathways, visualising patient journeys and designing hypothetical alternatives.</p>
+<p align="center"><strong>Clinical pathway analytics · Patient journeys · Interactive 3D hospital campus</strong></p>
+<p align="center">Developed for the Vall d’Hebron Datathon 2026.</p>
+
+<p align="center">
+  <a href="docs/media/campus-hero.gif"><img src="docs/media/campus-hero.gif" width="100%" alt="OncoPath interactive 3D recreation of the hospital campus" /></a>
+</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.12" />
@@ -24,10 +28,6 @@
   <a href="#team">Team</a>
 </p>
 
-<p align="center">
-  <a href="docs/media/campus-hero.gif"><img src="docs/media/campus-hero.gif" width="100%" alt="OncoPath interactive 3D recreation of the hospital campus" /></a>
-</p>
-
 ## The challenge
 
 Developed during the Vall d’Hebron Datathon 2026, OncoPath addresses a practical question: how can complex clinical journeys be understood both as sequences of healthcare activities and as movements through a hospital campus?
@@ -42,9 +42,7 @@ The recordings below show the actual application running with synthetic demonstr
 
 ### 01 · Explore the hospital campus in 3D
 
-Orbit the campus, inspect buildings, change perspective and explore current (AS-IS) and proposed (TO-BE) campus views.
-
-
+Orbit the campus, inspect buildings, change perspective and explore current (AS-IS) and proposed (TO-BE) campus views in the animated preview above.
 
 ### 02 · Follow a patient's journey
 
@@ -91,12 +89,12 @@ The system separates data processing and analysis in Python from the web applica
 | Data and analytics | Python, DuckDB, pandas, NumPy |
 | API | FastAPI |
 | Frontend | React, TypeScript, Vite |
-| Spatial visualisation | 3D campus models, OpenStreetMap data |
+| Spatial visualisation | Three.js, React Three Fiber, MapLibre GL, OpenStreetMap data |
 | Local environment | uv, Node.js, npm |
 
 ## Run locally
 
-From the root of a local checkout, with Python 3.12, uv and the required Node.js/npm environment available:
+From the root of a local checkout, with Python 3.12, uv and Node.js 24 and npm available:
 
 ```bash
 uv run --locked python start.py
